@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useRef } from "react";
-import { ArrowDown, ArrowUpRight, Download, MapPin } from "lucide-react";
+import { ArrowUpRight, Download, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { PROJECTS } from "@/data/project.data.viz";
@@ -156,15 +156,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-
-      {/* Scroll hint */}
-      <Link
-        href="#about"
-        aria-label="Scroll to About"
-        className="hidden md:flex absolute bottom-8 left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-12 icon-btn w-10 h-10 animate-float"
-      >
-        <ArrowDown size={16} />
-      </Link>
     </section>
   );
 }

@@ -16,6 +16,8 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { inter, outfit } from "@/components/shared/fonts";
 import Cursor from "@/components/shared/Cursor";
 
+import ChatLoader from "../components/shared/ChatLoader";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://mehadi-hasan-cse.netlify.app"),
   title: {
@@ -101,6 +103,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <Cursor />
+          <ChatLoader />
           {children}
         </ThemeProvider>
       </body>
