@@ -14,10 +14,9 @@
 
 // components/Cursor.tsx
 //
-// A quiet dot + ring cursor. No colour of its own: both parts are white with
-// `mix-blend-difference`, so they read as dark on the light surface, light on
-// the dark surface, and stay visible on the black "Video Games" card and the
-// ink buttons — in light and dark mode alike.
+// A quiet dot + ring cursor. Both parts are white with `mix-blend-difference`,
+// so they stay visible on light/dark surfaces alike.
+// Native-cursor hiding lives in globals.css (see `html.has-cursor` rules).
 //
 // Mount it once, e.g. in app/layout.tsx:  <Cursor />
 
@@ -39,10 +38,8 @@ function useMedia(query: string) {
 
 /* ---------- what the pointer is over ---------- */
 
-// Things you can click → ring grows a little (the dot stays, so you always see the pointer)
 const CLICKABLE =
   'a, button, summary, label, [role="button"], [role="tab"], [data-cursor="grow"]';
-// Things you type in → custom cursor hides, the native text cursor takes over
 const TEXT_FIELD =
   'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 
@@ -52,7 +49,6 @@ const RING_PRESS = 0.8;
 const RING_PRESS_HOVER = 1.1;
 
 export default function Cursor() {
-  // Mouse-like devices only: phones and tablets never see this
   const enabled = useMedia("(hover: hover) and (pointer: fine)");
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
 
@@ -78,11 +74,20 @@ export default function Cursor() {
     let rx = x;
     let ry = y;
     let raf = 0;
-    let seen = false; // has the mouse moved yet?
+    let seen = false;
     let inWindow = true;
     let overText = false;
     let overClickable = false;
     let pressed = false;
+
+    /* Native cursor hide: idle time e korbo, first mouse move er shomoy na.
+       Dot/ring `seen` hobar age porjonto invisible, tai gap thake na
+       (native cursor tokhon o hide hoy nai ba idle e hoye geche). */
+    const addCursorClass = () => root.classList.add("has-cursor");
+    const hasIdle = "requestIdleCallback" in window;
+    const idle = hasIdle
+      ? window.requestIdleCallback(addCursorClass, { timeout: 500 })
+      : window.setTimeout(addCursorClass, 200);
 
     const paint = () => {
       const show = seen && inWindow && !overText;
@@ -119,9 +124,8 @@ export default function Cursor() {
 
       if (!seen) {
         seen = true;
-        rx = x; // first move: start the ring under the dot, don't fly in
+        rx = x; // ring starts under the dot, no fly-in
         ry = y;
-        root.classList.add("has-cursor");
       }
       inWindow = true;
 
@@ -155,6 +159,9 @@ export default function Cursor() {
     root.addEventListener("mouseleave", onLeave);
 
     return () => {
+      if (hasIdle) window.cancelIdleCallback(idle as number);
+      else clearTimeout(idle as number);
+
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
@@ -169,21 +176,16 @@ export default function Cursor() {
 
   return (
     <>
-      {/* The native cursor is hidden only after the mouse has moved, so nothing
-          is lost if this never runs. Text fields keep their native I-beam. */}
-      <style>{`
-        html.has-cursor,
-        html.has-cursor *:not(input):not(textarea):not(select):not([contenteditable=""]):not([contenteditable="true"]) {
-          cursor: none !important;
-        }
-      `}</style>
-
       {/* Ring (follows with a little lag) */}
       <div
         ref={ringRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[9999] opacity-0 mix-blend-difference transition-opacity duration-150"
-        style={{ willChange: "transform" }}
+        className="pointer-events-none fixed left-0 top-0 z-[9999] mix-blend-difference transition-opacity duration-150"
+        style={{
+          willChange: "transform, opacity",
+          opacity: 0,
+          transform: "translate3d(-100px,-100px,0)",
+        }}
       >
         <div
           ref={ringInnerRef}
@@ -195,8 +197,12 @@ export default function Cursor() {
       <div
         ref={dotRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[9999] opacity-0 mix-blend-difference transition-opacity duration-150"
-        style={{ willChange: "transform" }}
+        className="pointer-events-none fixed left-0 top-0 z-[9999] mix-blend-difference transition-opacity duration-150"
+        style={{
+          willChange: "transform, opacity",
+          opacity: 0,
+          transform: "translate3d(-100px,-100px,0)",
+        }}
       >
         <div
           ref={dotInnerRef}

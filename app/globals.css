@@ -29,8 +29,8 @@
   --color-line: var(--line);
   --color-ok: var(--ok);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-outfit), var(--font-inter), ui-sans-serif,
-    system-ui, sans-serif;
+  --font-display:
+    var(--font-outfit), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -204,4 +204,19 @@ textarea {
     opacity: 1 !important;
     transform: none;
   }
+}
+
+/* Custom cursor: native cursor hide (Cursor.tsx idle e `has-cursor` add kore) */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none;
+}
+
+/* Text field e native cursor thakbe */
+html.has-cursor input,
+html.has-cursor textarea,
+html.has-cursor select,
+html.has-cursor [contenteditable=""],
+html.has-cursor [contenteditable="true"] {
+  cursor: auto;
 }
