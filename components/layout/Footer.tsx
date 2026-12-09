@@ -12,8 +12,6 @@
 
 import Link from "next/link";
 import { Mail, MapPin, ArrowUp } from "lucide-react";
-import { pixel, press } from "../shared/pixel-fonts";
-import PixelSprite from "../shared/PixelSprite";
 
 function GithubIcon({ size = 15 }: { size?: number }) {
   return (
@@ -63,12 +61,8 @@ const socials = [
   { icon: XIcon, href: "https://x.com/Mehadi_Hasan68", label: "X / Twitter" },
 ];
 
-// Same look as the Sidebar social buttons
-const pixelSocialBtn =
-  "pix-frame pix-soft pix-bv pix-hot pix-amber pix-press flex items-center justify-center bg-white dark:bg-black text-black dark:text-white outline-none focus-visible:ring-2 focus-visible:ring-violet-500";
-
 const linkClass =
-  "group inline-flex items-center gap-2 text-[14px] text-black/60 dark:text-white/60 hover:text-violet-600 dark:hover:text-violet-300 outline-none focus-visible:ring-2 focus-visible:ring-violet-500";
+  "inline-flex items-center gap-2 text-[14px] text-muted hover:text-ink transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ink/40";
 
 const SOURCE_URL = "https://github.com/MehadiWritesCode/mehadi.hasan.cse";
 
@@ -76,20 +70,15 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="lg:ml-[240px] relative bg-white dark:bg-black">
-      {/* Chapter break */}
-      <div className="absolute top-0 inset-x-0 h-2 pix-dither pointer-events-none" />
-
+    <footer className="lg:ml-[240px] relative bg-soft border-t border-line">
       <div className="max-w-5xl mx-auto px-6 sm:px-8 lg:px-16 pt-16 pb-9">
         <div className="grid md:grid-cols-[1.3fr_1fr_1fr] gap-10 md:gap-8">
           {/* Brand */}
           <div>
-            <p
-              className={`${pixel.className} font-bold text-[22px] text-black dark:text-white mb-3 leading-none [text-shadow:2px_2px_0_#fcd34d] dark:[text-shadow:2px_2px_0_#b45309]`}
-            >
+            <p className="font-display font-bold text-[22px] text-ink mb-3 leading-none">
               Mehadi Hasan
             </p>
-            <p className="text-black/50 dark:text-white/50 text-[13px] leading-relaxed max-w-xs mb-5">
+            <p className="text-muted text-[14px] leading-relaxed max-w-xs mb-5">
               Full-stack developer building clean, fast, and user-focused web
               apps from Dhaka, Bangladesh.
             </p>
@@ -101,7 +90,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className={`w-9 h-9 ${pixelSocialBtn}`}
+                  className="icon-btn w-9 h-9"
                 >
                   <Icon size={15} />
                 </Link>
@@ -111,21 +100,12 @@ export default function Footer() {
 
           {/* Nav */}
           <div>
-            <p
-              className={`${press.className} text-[9px] leading-none text-violet-600 dark:text-violet-300 mb-5`}
-            >
-              NAVIGATE
-            </p>
+            <p className="eyebrow mb-5">Navigate</p>
             <ul className="space-y-2.5">
               {navLinks.map((link) => (
                 <li key={link.label}>
                   <Link href={link.href} className={linkClass}>
-                    <PixelSprite
-                      name="arrow"
-                      size={2}
-                      className="opacity-0 group-hover:opacity-100 text-violet-600 dark:text-violet-300 -ml-4 group-hover:ml-0 transition-[margin] duration-75 [transition-timing-function:steps(2,end)]"
-                    />
-                    <span className={pixel.className}>{link.label}</span>
+                    {link.label}
                   </Link>
                 </li>
               ))}
@@ -134,29 +114,23 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <p
-              className={`${press.className} text-[9px] leading-none text-violet-600 dark:text-violet-300 mb-5`}
-            >
-              GET IN TOUCH
-            </p>
+            <p className="eyebrow mb-5">Get in touch</p>
             <div className="space-y-3">
               <Link
                 href="mailto:mehadi.hasan.engr@gmail.com"
-                className="flex items-center gap-2.5 text-[13px] text-black/60 dark:text-white/60 hover:text-violet-600 dark:hover:text-violet-300 outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                className="flex items-center gap-2.5 text-[13px] text-muted hover:text-ink transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
               >
                 <Mail size={14} strokeWidth={2.5} className="flex-shrink-0" />
                 <span className="truncate">mehadi.hasan.engr@gmail.com</span>
               </Link>
-              <div className="flex items-center gap-2.5 text-[13px] text-black/60 dark:text-white/60">
+              <div className="flex items-center gap-2.5 text-[13px] text-muted">
                 <MapPin size={14} strokeWidth={2.5} className="flex-shrink-0" />
                 Dhaka, Bangladesh · UTC+6
               </div>
               <div className="flex items-center gap-2.5 pt-1">
-                <span className="w-2 h-2 bg-emerald-500 animate-pulse flex-shrink-0" />
-                <span
-                  className={`${press.className} text-[8px] leading-none text-black/60 dark:text-white/60`}
-                >
-                  AVAILABLE
+                <span className="w-2 h-2 rounded-full bg-ok animate-pulse flex-shrink-0" />
+                <span className="text-[13px] text-muted">
+                  Available for opportunities
                 </span>
               </div>
             </div>
@@ -164,28 +138,26 @@ export default function Footer() {
         </div>
 
         {/* Divider */}
-        <div className="pix-divider my-8" />
+        <div className="h-px bg-line my-8" />
 
         {/* Bottom bar */}
         <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-5">
-          <p
-            className={`${pixel.className} text-[12px] text-black/45 dark:text-white/45 text-center sm:text-left`}
-          >
+          <p className="text-[13px] text-faint text-center sm:text-left">
             © {year} Md. Mehadi Hasan. Built with Next.js &amp; Tailwind CSS.{" "}
             <Link
               href={SOURCE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-violet-600 dark:hover:text-violet-300"
+              className="underline underline-offset-2 hover:text-ink"
             >
               Source (AGPL-3.0)
             </Link>
           </p>
           <Link
             href="#home"
-            className={`${press.className} inline-flex items-center gap-2.5 mx-[2px] px-3.5 py-3 text-[9px] leading-none uppercase ${pixelSocialBtn}`}
+            className="icon-btn gap-2 px-4 py-2 text-xs font-medium"
           >
-            <ArrowUp size={12} strokeWidth={3} />
+            <ArrowUp size={12} strokeWidth={2.5} />
             Back to top
           </Link>
         </div>

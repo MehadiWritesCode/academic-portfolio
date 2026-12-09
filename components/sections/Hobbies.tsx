@@ -18,8 +18,7 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { Film, Gamepad2, Compass, BookOpen } from "lucide-react";
 import { itemVariants } from "@/ui/animation";
-import { pixel, press } from "../shared/pixel-fonts";
-import PixelSprite from "../shared/PixelSprite";
+import SectionHeader from "@/ui/SectionHeader";
 
 /* ── Data (edit freely) ─────────────────────────────────────────────────── */
 type Item = { label: string; sub?: string };
@@ -79,10 +78,8 @@ function IconBox({
 }) {
   return (
     <div
-      className={`w-10 h-10 mx-[2px] flex items-center justify-center flex-shrink-0 pix-frame ${
-        featured
-          ? "bg-white/15 text-white [--pix-c:rgb(255_255_255/0.5)]"
-          : "pix-soft pix-bv bg-white dark:bg-black text-black/60 dark:text-white/60 group-hover:text-violet-600 dark:group-hover:text-violet-300 group-hover:[--pix-c:var(--pix-line)]"
+      className={`w-10 h-10 flex items-center justify-center flex-shrink-0 rounded-xl ${
+        featured ? "bg-surface/15 text-surface" : "bg-soft text-muted"
       }`}
     >
       {children}
@@ -94,45 +91,32 @@ function CardHeader({
   icon,
   title,
   tag,
-  index,
   featured = false,
 }: {
   icon: ReactNode;
   title: string;
   tag: string;
-  index: string;
   featured?: boolean;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="flex items-center gap-4">
-        <IconBox featured={featured}>{icon}</IconBox>
-        <div>
-          <h3
-            className={`${pixel.className} text-[18px] font-bold leading-none ${
-              featured ? "text-white" : "text-black dark:text-white"
-            }`}
-          >
-            {title}
-          </h3>
-          <span
-            className={`${press.className} text-[8px] leading-none uppercase mt-2.5 block ${
-              featured
-                ? "text-amber-300"
-                : "text-violet-600 dark:text-violet-300"
-            }`}
-          >
-            {tag}
-          </span>
-        </div>
+    <div className="flex items-center gap-4">
+      <IconBox featured={featured}>{icon}</IconBox>
+      <div>
+        <h3
+          className={`font-display text-[18px] font-semibold leading-none ${
+            featured ? "text-surface" : "text-ink"
+          }`}
+        >
+          {title}
+        </h3>
+        <span
+          className={`mt-2 block text-xs ${
+            featured ? "text-surface/60" : "text-faint"
+          }`}
+        >
+          {tag}
+        </span>
       </div>
-      <span
-        className={`${press.className} text-[9px] leading-none ${
-          featured ? "text-white/50" : "text-black/30 dark:text-white/30"
-        }`}
-      >
-        {index}
-      </span>
     </div>
   );
 }
@@ -148,29 +132,29 @@ function ItemRow({
 }) {
   return (
     <li
-      className={`flex items-center justify-between gap-3 py-2.5 border-b border-dashed last:border-b-0 ${
-        featured ? "border-white/20" : "border-black/15 dark:border-white/15"
+      className={`flex items-center justify-between gap-3 py-2.5 border-b last:border-b-0 ${
+        featured ? "border-surface/15" : "border-line"
       }`}
     >
       <div className="flex items-center gap-3 min-w-0">
         {n !== undefined ? (
           <span
-            className={`${press.className} text-[8px] leading-none w-5 flex-shrink-0 ${
-              featured ? "text-white/50" : "text-black/35 dark:text-white/35"
+            className={`w-5 flex-shrink-0 text-xs tabular-nums ${
+              featured ? "text-surface/50" : "text-faint"
             }`}
           >
             {String(n).padStart(2, "0")}
           </span>
         ) : (
           <span
-            className={`w-1.5 h-1.5 flex-shrink-0 ${
-              featured ? "bg-amber-300" : "bg-violet-600 dark:bg-violet-400"
+            className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+              featured ? "bg-surface/60" : "bg-faint"
             }`}
           />
         )}
         <span
           className={`text-[14px] font-medium truncate ${
-            featured ? "text-white" : "text-black/80 dark:text-white/85"
+            featured ? "text-surface" : "text-ink"
           }`}
         >
           {item.label}
@@ -178,8 +162,8 @@ function ItemRow({
       </div>
       {item.sub && (
         <span
-          className={`${pixel.className} text-[11px] uppercase tracking-wide flex-shrink-0 ${
-            featured ? "text-white/65" : "text-black/45 dark:text-white/45"
+          className={`text-xs flex-shrink-0 ${
+            featured ? "text-surface/60" : "text-faint"
           }`}
         >
           {item.sub}
@@ -205,10 +189,8 @@ function Card({
   return (
     <motion.div variants={variants} className={`h-full ${className}`}>
       <div
-        className={`group h-full mx-[2px] p-5 sm:p-7 flex flex-col gap-5 pix-frame pix-lift ${
-          featured
-            ? "pix-fill pix-dr-amber"
-            : "pix-soft pix-bv pix-hot bg-white dark:bg-black"
+        className={`h-full p-5 sm:p-7 flex flex-col gap-5 rounded-2xl border ${
+          featured ? "bg-ink text-surface border-ink" : "card"
         }`}
       >
         {children}
@@ -230,64 +212,18 @@ export default function Hobbies() {
   const item = mounted && prefersReduced ? reducedItem : itemVariants;
 
   return (
-    <section
-      id="hobbies-content"
-      className="lg:ml-[240px] pt-20 pb-16 relative overflow-hidden bg-white dark:bg-black"
-    >
-      {/* Chapter break */}
-      <div className="absolute top-0 inset-x-0 h-2 pix-dither pointer-events-none" />
-
-      {/* Subtle grid background */}
-      <div
-        className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05] pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-
-      {/* Large ghosted number */}
-      <span
-        className={`${pixel.className} absolute right-8 top-10 font-bold text-[200px] leading-none text-black/[0.025] dark:text-white/[0.04] select-none pointer-events-none hidden lg:block`}
-      >
-        05
-      </span>
-
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-8 lg:px-16">
-        {/* Section label */}
-        <motion.div
-          variants={item}
-          className="flex items-center gap-4 mb-10 lg:mb-16"
-        >
-          <span
-            className={`${press.className} pix-frame pix-fill pix-dr-amber px-3 py-2 text-[10px] leading-none`}
-          >
-            STAGE 05
-          </span>
-          <span
-            className={`${press.className} text-[10px] leading-none text-black/45 dark:text-white/45`}
-          >
-            HOBBIES
-          </span>
-          <div className="flex-1 pix-divider" />
-        </motion.div>
-
-        {/* Heading */}
-        <motion.div variants={item} className="mb-12">
-          <h2
-            className={`${pixel.className} font-bold text-[clamp(1.8rem,3.4vw,2.7rem)] text-black dark:text-white leading-[1.15]`}
-          >
-            When I&apos;m{" "}
-            <span className="text-violet-600 dark:text-violet-300 [text-shadow:3px_3px_0_#fcd34d] dark:[text-shadow:3px_3px_0_#b45309]">
-              not
-            </span>{" "}
-            coding
-          </h2>
-          <p className="text-black/50 dark:text-white/50 mt-3 text-base max-w-lg leading-relaxed">
-            A developer is more than their stack. Stories, games, new places and
-            big ideas — this is what keeps me curious outside the editor.
-          </p>
+    <section id="hobbies-content" className="section">
+      <div className="container-x">
+        <motion.div variants={item}>
+          <SectionHeader
+            eyebrow="Hobbies"
+            title={
+              <>
+                When I&apos;m <span className="text-muted">not</span> coding
+              </>
+            }
+            description="A developer is more than their stack. Stories, games, new places and big ideas — this is what keeps me curious outside the editor."
+          />
         </motion.div>
 
         <div className="flex flex-col gap-6">
@@ -298,9 +234,8 @@ export default function Hobbies() {
                 icon={<Film size={18} strokeWidth={2} />}
                 title="Movies & Series"
                 tag="Cinephile"
-                index="01"
               />
-              <p className="text-[13px] text-black/55 dark:text-white/55 leading-relaxed">
+              <p className="text-[13px] text-muted leading-relaxed">
                 I go for worlds with their own rules — fantasy first, then
                 gothic dread, mind-bending sci-fi and animation with real art
                 direction.
@@ -317,10 +252,9 @@ export default function Hobbies() {
                 icon={<Gamepad2 size={18} strokeWidth={2} />}
                 title="Video Games"
                 tag="Gamer"
-                index="02"
                 featured
               />
-              <p className="text-[13px] text-white/75 leading-relaxed">
+              <p className="text-[13px] text-surface/75 leading-relaxed">
                 Fast decisions, team calls and clutch moments — competitive
                 games are my way to train focus under pressure.
               </p>
@@ -338,10 +272,9 @@ export default function Hobbies() {
               icon={<Compass size={18} strokeWidth={2} />}
               title="Tours & Travel"
               tag="Explorer"
-              index="03"
             />
             <div className="grid md:grid-cols-2 gap-x-10 gap-y-5 items-start">
-              <p className="text-[13px] text-black/55 dark:text-white/55 leading-relaxed">
+              <p className="text-[13px] text-muted leading-relaxed">
                 Nothing resets my head like a new place. Roads, rivers, hills
                 and street food — travelling gives me stories no screen can.
               </p>
@@ -349,14 +282,10 @@ export default function Hobbies() {
                 {TOURS.map((t) => (
                   <span
                     key={t.label}
-                    className="inline-flex items-center gap-2 mx-[1px] px-3 py-1.5 pix-frame pix-soft pix-hover-line [--pix-b:1px] bg-white dark:bg-black text-[12px] font-medium text-black/75 dark:text-white/75 hover:text-black dark:hover:text-white"
+                    className="chip gap-2 !px-3 !py-1.5 !text-[12px] bg-surface"
                   >
                     {t.label}
-                    <span
-                      className={`${pixel.className} text-[10px] uppercase tracking-wide text-violet-600 dark:text-violet-300`}
-                    >
-                      {t.sub}
-                    </span>
+                    <span className="text-[11px] text-faint">{t.sub}</span>
                   </span>
                 ))}
               </div>
@@ -369,15 +298,10 @@ export default function Hobbies() {
               icon={<BookOpen size={18} strokeWidth={2} />}
               title="Books & Reading"
               tag="Reader"
-              index="04"
             />
             <div className="grid md:grid-cols-2 gap-x-12 gap-y-7">
               <div>
-                <p
-                  className={`${press.className} text-[8px] leading-none uppercase text-violet-600 dark:text-violet-300 mb-2`}
-                >
-                  Psychology
-                </p>
+                <p className="eyebrow mb-2">Psychology</p>
                 <ul>
                   {PSYCHOLOGY.map((b, i) => (
                     <ItemRow key={b.label} item={b} n={i + 1} />
@@ -385,11 +309,7 @@ export default function Hobbies() {
                 </ul>
               </div>
               <div>
-                <p
-                  className={`${press.className} text-[8px] leading-none uppercase text-violet-600 dark:text-violet-300 mb-2`}
-                >
-                  Universal &amp; Big Ideas
-                </p>
+                <p className="eyebrow mb-2">Universal &amp; Big Ideas</p>
                 <ul>
                   {UNIVERSAL.map((b, i) => (
                     <ItemRow key={b.label} item={b} n={i + 1} />
@@ -400,25 +320,15 @@ export default function Hobbies() {
           </Card>
         </div>
 
-        {/* Bottom note — dialogue box */}
-        <motion.div variants={item} className="mt-12">
-          <div className="relative mx-[2px] pix-frame pix-bv bg-white dark:bg-black p-5 pt-7 pb-8">
-            <span
-              className={`${press.className} absolute -top-[9px] left-4 px-2 py-1 bg-amber-300 text-black text-[9px] leading-none`}
-            >
-              SAVE POINT
-            </span>
-            <p className="text-[14px] text-black/65 dark:text-white/65 leading-relaxed pr-8">
+        {/* Bottom note */}
+        <motion.div variants={item} className="mt-10">
+          <div className="card bg-soft p-6">
+            <p className="text-[14px] text-muted leading-relaxed">
               Gaming sharpens my decisions under pressure, cinema feeds my
               creative side, travel widens my view, and books on the mind and
               the universe help me understand people and systems — all of it
               ends up in the software I build.
             </p>
-            <PixelSprite
-              name="arrowDown"
-              size={3}
-              className="absolute bottom-2.5 right-4 text-violet-600 dark:text-violet-300 pix-blink"
-            />
           </div>
         </motion.div>
       </div>

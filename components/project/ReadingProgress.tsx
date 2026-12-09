@@ -14,7 +14,7 @@
 
 import { useEffect, useState } from "react";
 
-/** Thin pixel-style bar at the very top that fills as you scroll the page. */
+/** Thin bar at the very top that fills as you scroll the page. */
 export default function ReadingProgress() {
   const [pct, setPct] = useState(0);
 
@@ -35,14 +35,11 @@ export default function ReadingProgress() {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-1 z-[70] bg-transparent pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[3px] z-[70] bg-transparent pointer-events-none"
     >
       <div
-        className="h-full bg-violet-600"
-        style={{
-          width: `${pct}%`,
-          boxShadow: "0 2px 0 0 #fcd34d",
-        }}
+        className="h-full bg-ink"
+        style={{ width: `${pct}%` }}
       />
     </div>
   );

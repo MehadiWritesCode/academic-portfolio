@@ -13,6 +13,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { inter, outfit } from "@/components/shared/fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mehadi-hasan-cse.netlify.app"),
@@ -78,7 +79,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0e10" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -92,13 +93,13 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className="antialiased bg-white dark:bg-black"
+        className={`${inter.variable} ${outfit.variable} font-sans antialiased bg-surface text-ink`}
         suppressHydrationWarning
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
         >
           {children}

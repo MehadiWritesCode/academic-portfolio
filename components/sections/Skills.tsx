@@ -17,20 +17,18 @@ import {
   motion,
   AnimatePresence,
   MotionConfig,
-  useInView,
   type Variants,
 } from "framer-motion";
-import { pixel, press } from "../shared/pixel-fonts";
-import PixelSprite from "../shared/PixelSprite";
+import SectionHeader from "@/ui/SectionHeader";
 import { projects } from "@/data/project.data";
 
 const sections = [
+  "Languages",
   "Frontend",
   "Backend",
   "Database",
   "Tools",
   "AI & ML",
-  "Languages",
 ] as const;
 type Section = (typeof sections)[number];
 
@@ -38,7 +36,8 @@ type Level = "learning" | "comfortable" | "strong";
 
 type Skill = {
   name: string;
-  level: Level;
+  /** not shown in the UI */
+  level?: Level;
   /** project tags that count as evidence (matched ignoring case/punctuation) */
   keys?: string[];
   /** project titles to add by hand when the tags don't say it */
@@ -132,20 +131,21 @@ const badges = [
 
 /* ─── Motion variants ────────────────────────────────────────────────────── */
 
+// Panels only fade — nothing moves while someone is reading
+const panelVariants: Variants = {
+  hidden: { opacity: 0, y: 6 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.22, ease: "easeOut" },
+  },
+  exit: { opacity: 0, transition: { duration: 0.12 } },
+};
+
 const containerVariants: Variants = {
   hidden: {},
   visible: { transition: { staggerChildren: 0.06, delayChildren: 0.04 } },
   exit: { transition: { staggerChildren: 0.03, staggerDirection: -1 } },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.3, ease: "easeOut" },
-  },
-  exit: { opacity: 0, y: -8, transition: { duration: 0.16, ease: "easeIn" } },
 };
 
 const cardVariants: Variants = {
@@ -159,7 +159,7 @@ const cardVariants: Variants = {
   exit: { opacity: 0, scale: 0.94, transition: { duration: 0.14 } },
 };
 
-/* ─── Language icons (violet tile, white glyph, sharp corners) ───────────── */
+/* ─── Language icons (dark tile, white glyph) ────────────────────────────── */
 
 const pins = [13, 16, 19];
 
@@ -271,7 +271,7 @@ const LangIcon = ({ lang }: { lang: string }) => {
   };
   return (
     <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden>
-      <rect width="32" height="32" fill="#7c3aed" />
+      <rect width="32" height="32" rx="8" fill="#374151" />
       {glyph[lang] ?? null}
     </svg>
   );
@@ -287,171 +287,85 @@ const languages = [
   { name: "Assembly", tag: "Low-level" },
 ];
 
-/* ─── Pixel skill bar (3 chunky blocks = Learning / Comfortable / Strong) ─── */
+/* ─── One skill row ──────────────────────────────────────────────────────── */
 
-const LEVELS: Record<
-  Level,
-  { label: string; filled: number; bar: string; text: string }
-> = {
-  learning: {
-    label: "Learning",
-    filled: 1,
-    bar: "bg-violet-600 dark:bg-violet-400",
-    text: "text-violet-600 dark:text-violet-300",
-  },
-  comfortable: {
-    label: "Comfortable",
-    filled: 2,
-    bar: "bg-violet-600 dark:bg-violet-400",
-    text: "text-violet-600 dark:text-violet-300",
-  },
-  strong: {
-    label: "Strong",
-    filled: 3,
-    bar: "bg-amber-400",
-    text: "text-amber-600 dark:text-amber-300",
-  },
-};
-
-const SEGMENTS = 3;
-
-function SkillBar({ skill }: { skill: Skill }) {
-  const { name, level } = skill;
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -40px 0px" });
-  const cfg = LEVELS[level];
-  const used = usedIn(skill);
-
+function SkillRow({ skill, used }: { skill: Skill; used: string[] }) {
   return (
-    <motion.div ref={ref} variants={itemVariants} className="group">
-      <div className="flex justify-between items-baseline mb-2">
-        <span className="text-[14px] font-medium text-black/70 dark:text-white/70 group-hover:text-black dark:group-hover:text-white transition-colors duration-100">
-          {name}
-        </span>
-        <span
-          className={`${press.className} text-[9px] leading-none uppercase ${cfg.text}`}
-        >
-          {cfg.label}
-        </span>
-      </div>
-
-      <div
-        className="pix-frame pix-soft bg-white dark:bg-black p-[3px] flex gap-[3px]"
-        role="img"
-        aria-label={`${name}: ${cfg.label}`}
-      >
-        {Array.from({ length: SEGMENTS }).map((_, i) => (
-          <span
-            key={i}
-            className="relative h-3 flex-1 bg-black/[0.08] dark:bg-white/[0.1]"
-          >
-            {i < cfg.filled && (
-              <motion.span
-                className={`absolute inset-0 ${cfg.bar}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: inView ? 1 : 0 }}
-                transition={{ duration: 0.12, delay: 0.1 + i * 0.12 }}
-              />
-            )}
+    <li className="py-3.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[14.5px] font-medium text-ink">{skill.name}</span>
+        {used.length > 0 && (
+          <span className="flex-shrink-0 text-xs tabular-nums text-faint">
+            {used.length} {used.length === 1 ? "project" : "projects"}
           </span>
-        ))}
+        )}
       </div>
 
       {used.length > 0 && (
         <p
-          className="mt-2 text-[12px] leading-snug text-black/65 dark:text-white/65"
+          className="mt-1 text-[12px] leading-snug text-faint"
           title={used.join(", ")}
         >
           Used in {used.slice(0, 3).join(", ")}
           {used.length > 3 ? ` +${used.length - 3} more` : ""}
         </p>
       )}
-    </motion.div>
+    </li>
   );
 }
 
 /* ─── Main component ─────────────────────────────────────────────────────── */
 
 export default function Skills() {
-  const [active, setActive] = useState<Section>("Frontend");
+  const [active, setActive] = useState<Section>("Languages");
   const navRef = useRef<HTMLDivElement>(null);
 
+  // Scroll ONLY the tab strip (scrollIntoView can move the whole page on mobile)
   const handleNav = (sec: Section) => {
     setActive(sec);
-    const btn = navRef.current?.querySelector(
-      `[data-tab="${sec}"]`,
-    ) as HTMLElement | null;
-    btn?.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-      inline: "center",
-    });
+    const box = navRef.current;
+    const btn = box?.querySelector(`[data-tab="${sec}"]`) as HTMLElement | null;
+    if (box && btn) {
+      box.scrollTo({
+        left: btn.offsetLeft - box.clientWidth / 2 + btn.clientWidth / 2,
+        behavior: "smooth",
+      });
+    }
   };
 
-  const skillList = categories[active];
+  const countFor = (sec: Section) =>
+    sec === "Languages" ? languages.length : categories[sec].length;
+
+  // Most-used in projects first (ties keep the original order)
+  const items = categories[active]
+    .map((skill) => ({ skill, used: usedIn(skill) }))
+    .sort((a, b) => b.used.length - a.used.length);
+  const columns = [
+    items.filter((_, i) => i % 2 === 0),
+    items.filter((_, i) => i % 2 === 1),
+  ];
 
   return (
     <MotionConfig reducedMotion="user">
-      <section className="lg:ml-[240px] pt-20 pb-16 relative overflow-hidden bg-white dark:bg-black">
-        {/* Chapter break */}
-        <div className="absolute top-0 inset-x-0 h-2 pix-dither pointer-events-none" />
-
-        {/* Subtle grid background */}
-        <div
-          className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05] pointer-events-none"
-          style={{
-            backgroundImage:
-              "linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
-
-        {/* Large ghosted number */}
-        <span
-          className={`${pixel.className} absolute right-8 top-10 font-bold text-[200px] leading-none text-black/[0.025] dark:text-white/[0.04] select-none pointer-events-none hidden lg:block`}
-        >
-          03
-        </span>
-
-        <div className="relative max-w-5xl mx-auto px-5 sm:px-8 lg:px-16">
-          {/* Section label */}
-          <div className="flex items-center gap-4 mb-10 lg:mb-16">
-            <span
-              className={`${press.className} pix-frame pix-fill pix-dr-amber px-3 py-2 text-[10px] leading-none`}
-            >
-              STAGE 03
-            </span>
-            <span
-              className={`${press.className} text-[10px] leading-none text-black/45 dark:text-white/45`}
-            >
-              SKILLS
-            </span>
-            <div className="flex-1 pix-divider" />
-          </div>
-
-          {/* Heading */}
-          <div className="mb-10">
-            <h2
-              className={`${pixel.className} font-bold text-[clamp(1.8rem,3.4vw,2.7rem)] text-black dark:text-white leading-[1.15]`}
-            >
-              My tech stack
-            </h2>
-            <p className="text-black/50 dark:text-white/50 mt-3 text-base">
-              Tools I reach for when building products. Amber marks the ones I
-              know best; violet ones I&apos;m still growing into.
-            </p>
-          </div>
+      <section className="section section-soft">
+        <div className="container-x">
+          <SectionHeader
+            eyebrow="Skills"
+            title="My tech stack"
+            description="Tools I reach for when building products. Wherever I've used one in a project, it's listed right next to it."
+            className="mb-10"
+          />
 
           {/* Sticky tab bar (sits below the fixed mobile top bar) */}
           <div
-            className="sticky top-[61px] lg:top-0 z-20 bg-white/90 dark:bg-black/90 backdrop-blur-sm border-b border-black/10 dark:border-white/10 mb-10 -mx-5 sm:-mx-8 lg:-mx-16 px-5 sm:px-8 lg:px-16"
+            className="sticky top-[61px] lg:top-0 z-20 bg-soft/90 backdrop-blur-sm border-b border-line mb-10 -mx-5 sm:-mx-8 lg:-mx-16 px-5 sm:px-8 lg:px-16"
             style={{ transform: "translateZ(0)" }}
           >
             <nav
               ref={navRef}
               role="tablist"
               aria-label="Skills categories"
-              className="skills-nav flex overflow-x-auto gap-3 py-4 px-1"
+              className="skills-nav flex overflow-x-auto gap-2 py-3 px-1"
             >
               {sections.map((sec) => (
                 <button
@@ -460,40 +374,49 @@ export default function Skills() {
                   aria-selected={active === sec}
                   data-tab={sec}
                   onClick={() => handleNav(sec)}
-                  className={`${press.className} flex-shrink-0 mx-[2px] px-3.5 py-3 text-[10px] leading-none uppercase outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black ${
+                  className={`flex-shrink-0 rounded-full px-4 py-2 text-[13px] font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ink/40 ${
                     active === sec
-                      ? "pix-frame pix-fill"
-                      : "pix-frame pix-hover-line [--pix-c:transparent] text-black/55 dark:text-white/55 hover:text-black dark:hover:text-white hover:bg-violet-50 dark:hover:bg-violet-950/60"
+                      ? "bg-ink text-surface"
+                      : "text-muted hover:text-ink hover:bg-surface"
                   }`}
                 >
-                  {active === sec && (
-                    <PixelSprite
-                      name="arrow"
-                      size={2}
-                      className="inline-block mr-2 -mt-[2px] pix-blink"
-                    />
-                  )}
                   {sec}
+                  <span className="ml-1.5 opacity-60">{countFor(sec)}</span>
                 </button>
               ))}
             </nav>
           </div>
 
           {/* Content panel */}
-          <div className="min-h-[320px]" style={{ overflowAnchor: "none" }}>
+          <div style={{ overflowAnchor: "none" }}>
             <AnimatePresence mode="wait">
               {active !== "Languages" ? (
                 <motion.div
                   key={active}
-                  variants={containerVariants}
+                  variants={panelVariants}
                   initial="hidden"
                   animate="visible"
                   exit="exit"
-                  className="grid sm:grid-cols-2 gap-x-12 gap-y-6 mb-14"
+                  className="card mb-14 p-6 sm:p-8"
                 >
-                  {skillList.map((skill) => (
-                    <SkillBar key={skill.name} skill={skill} />
-                  ))}
+                  <div className="grid gap-x-12 sm:grid-cols-2">
+                    {columns.map((col, ci) => (
+                      <ul
+                        key={ci}
+                        className={`divide-y divide-line ${
+                          ci === 1 ? "border-t border-line sm:border-t-0" : ""
+                        }`}
+                      >
+                        {col.map(({ skill, used }) => (
+                          <SkillRow
+                            key={skill.name}
+                            skill={skill}
+                            used={used}
+                          />
+                        ))}
+                      </ul>
+                    ))}
+                  </div>
                 </motion.div>
               ) : (
                 <motion.div
@@ -510,17 +433,13 @@ export default function Skills() {
                       variants={cardVariants}
                       whileHover={{ x: -2, y: -2 }}
                       whileTap={{ scale: 0.97 }}
-                      className="pix-frame pix-soft pix-bv pix-hot bg-white dark:bg-black p-3 sm:p-4 flex flex-col items-center gap-2.5 cursor-default"
+                      className="card p-3 sm:p-4 flex flex-col items-center gap-2.5 cursor-default"
                     >
                       <LangIcon lang={lang.name} />
-                      <span
-                        className={`${pixel.className} text-[13px] font-semibold text-black dark:text-white text-center leading-tight`}
-                      >
+                      <span className="text-[13px] font-semibold text-ink text-center leading-tight">
                         {lang.name}
                       </span>
-                      <span className="text-[11px] text-black/45 dark:text-white/45 tracking-wide">
-                        {lang.tag}
-                      </span>
+                      <span className="text-[11px] text-faint">{lang.tag}</span>
                     </motion.div>
                   ))}
                 </motion.div>
@@ -529,12 +448,12 @@ export default function Skills() {
           </div>
 
           {/* Marquee badge strip */}
-          <div className="overflow-hidden border-y border-black/10 dark:border-white/10 py-4">
+          <div className="overflow-hidden border-y border-line py-4">
             <div className="flex animate-marquee gap-3 w-max">
               {[...badges, ...badges].map((b, i) => (
                 <span
                   key={i}
-                  className={`${pixel.className} flex-shrink-0 mx-[2px] text-[12px] uppercase tracking-wide px-3.5 py-1.5 pix-frame pix-soft pix-hover-line bg-white dark:bg-black text-black/70 dark:text-white/70 hover:bg-violet-600 hover:text-white cursor-default`}
+                  className="flex-shrink-0 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] font-medium text-muted hover:text-ink hover:border-ink/25 transition-colors cursor-default"
                 >
                   {b}
                 </span>

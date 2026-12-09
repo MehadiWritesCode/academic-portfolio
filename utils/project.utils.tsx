@@ -10,9 +10,9 @@
  * Original Author: Md. Mehadi Hasan
  */
 
-import PixelSprite from "@/components/shared/PixelSprite";
+import { Star } from "lucide-react";
 
-/** 5-slot pixel star rating (filled = amber, empty = faint) */
+/** 5-slot star rating (filled = dark, empty = faint) */
 export function StarRating({ count }: { count: number }) {
   return (
     <div
@@ -21,13 +21,11 @@ export function StarRating({ count }: { count: number }) {
       aria-label={`${count} out of 5 stars`}
     >
       {Array.from({ length: 5 }).map((_, i) => (
-        <PixelSprite
+        <Star
           key={i}
-          name="star"
-          size={2}
-          className={
-            i < count ? "text-amber-500" : "text-black/15 dark:text-white/20"
-          }
+          size={14}
+          strokeWidth={1.75}
+          className={i < count ? "text-ink fill-ink" : "text-line"}
         />
       ))}
     </div>

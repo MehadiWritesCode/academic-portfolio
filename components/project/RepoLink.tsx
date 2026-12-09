@@ -15,7 +15,6 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Lock, Mail, X } from "lucide-react";
-import { pixel, press } from "../shared/pixel-fonts";
 
 type Props = {
   href: string;
@@ -30,7 +29,7 @@ type Props = {
 /**
  * GitHub link that works for public and private repos.
  * Public: normal link to GitHub (new tab).
- * Private: button that opens a pixel-style modal asking the visitor to get in touch.
+ * Private: button that opens a modal asking the visitor to get in touch.
  */
 export default function RepoLink({
   href,
@@ -92,7 +91,7 @@ export default function RepoLink({
 
       {open && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-5 bg-black/60"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-5 bg-black/50 backdrop-blur-sm"
           onClick={() => setOpen(false)}
         >
           <div
@@ -100,42 +99,32 @@ export default function RepoLink({
             aria-modal="true"
             aria-labelledby="private-repo-title"
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md mx-[2px] pix-frame pix-bv pix-dr bg-white dark:bg-black text-black dark:text-white p-6 pt-9 sm:p-8 sm:pt-10 text-left"
+            className="relative w-full max-w-md rounded-2xl border border-line bg-surface text-ink shadow-2xl p-6 sm:p-8 text-left"
           >
-            <span
-              className={`${press.className} absolute -top-[9px] left-4 px-2 py-1 bg-amber-300 text-black text-[9px] leading-none`}
-            >
-              LOCKED
-            </span>
-
             <button
               ref={closeRef}
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close"
-              className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center pix-frame pix-soft pix-press bg-white dark:bg-black text-black/60 dark:text-white/60 outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+              className="icon-btn absolute top-4 right-4 w-8 h-8"
             >
-              <X size={14} strokeWidth={2.5} />
+              <X size={14} strokeWidth={2.25} />
             </button>
 
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 flex items-center justify-center pix-frame pix-soft bg-violet-600 text-white">
-                <Lock size={16} strokeWidth={2.5} />
+              <div className="w-10 h-10 flex items-center justify-center rounded-full bg-soft text-muted">
+                <Lock size={16} strokeWidth={2.25} />
               </div>
-              <p
-                className={`${press.className} text-[9px] leading-none text-violet-600 dark:text-violet-300`}
-              >
-                PRIVATE REPO
-              </p>
+              <p className="eyebrow">Private repository</p>
             </div>
 
             <h3
               id="private-repo-title"
-              className={`${pixel.className} font-bold text-xl sm:text-2xl leading-tight mb-3`}
+              className="font-display font-semibold text-xl sm:text-2xl leading-tight mb-3"
             >
               {projectTitle} is private.
             </h3>
-            <p className="text-black/60 dark:text-white/60 text-[15px] leading-relaxed mb-7">
+            <p className="text-muted text-[15px] leading-relaxed mb-7">
               This repository is private. If you&apos;d like access or want to
               see the code, please contact me and I&apos;ll be happy to share
               it.
@@ -145,15 +134,15 @@ export default function RepoLink({
               <Link
                 href="/#contact"
                 onClick={() => setOpen(false)}
-                className={`${pixel.className} inline-flex items-center gap-2 mx-[2px] px-5 py-2.5 text-[15px] font-semibold uppercase tracking-wide pix-frame pix-fill pix-dr-amber pix-lift pix-press bg-violet-600 text-white outline-none focus-visible:ring-2 focus-visible:ring-violet-500`}
+                className="btn-primary !px-5 !py-2.5"
               >
-                <Mail size={15} strokeWidth={2.5} />
+                <Mail size={15} strokeWidth={2.25} />
                 Contact me
               </Link>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className={`${pixel.className} inline-flex items-center mx-[2px] px-5 py-2.5 text-[15px] font-semibold uppercase tracking-wide pix-frame pix-soft pix-hot pix-press bg-white dark:bg-black text-black dark:text-white outline-none focus-visible:ring-2 focus-visible:ring-violet-500`}
+                className="btn-ghost !px-5 !py-2.5"
               >
                 Close
               </button>

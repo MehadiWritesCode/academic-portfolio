@@ -38,8 +38,6 @@ import {
   type Variants,
 } from "framer-motion";
 import ThemeToggle from "./ThemeToggle";
-import PixelSprite from "../shared/PixelSprite";
-import { pixel } from "../shared/pixel-fonts";
 
 const links = [
   { label: "Home", href: "#home", icon: Home },
@@ -128,9 +126,8 @@ const socialVariants: Variants = {
   }),
 };
 
-// ─── Shared pixel classes (thin 1px border + soft lavender shadow) ────
-const pixelSocialBtn =
-  "pix-frame pix-soft pix-bv pix-hot pix-amber pix-press flex items-center justify-center bg-white dark:bg-black text-black dark:text-white";
+// ─── Shared classes ───────────────────────────────────────────────────
+const socialBtn = "icon-btn";
 
 // ─── Component ────────────────────────────────────────────────────────
 export default function Sidebar() {
@@ -179,11 +176,11 @@ export default function Sidebar() {
   return (
     <>
       {/* ─── DESKTOP SIDEBAR ──────────────────────────────────────────── */}
-      <aside className="hidden lg:flex fixed left-0 top-0 h-screen w-[240px] flex-col bg-white dark:bg-black border-r border-black/15 dark:border-white/15 z-50">
+      <aside className="hidden lg:flex fixed left-0 top-0 h-screen w-[240px] flex-col bg-surface border-r border-line z-50">
         {/* Logo */}
-        <div className="px-5 pt-8 pb-6 border-b border-black/10 dark:border-white/10 flex items-center justify-between gap-2">
+        <div className="px-5 pt-7 pb-6 border-b border-line flex items-center justify-between gap-2">
           <Link href="#home" className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 overflow-hidden flex-shrink-0 pix-frame">
+            <div className="w-9 h-9 overflow-hidden flex-shrink-0 rounded-full ring-1 ring-line">
               <Image
                 src="/my_image.jpg"
                 alt="Mehadi Hasan"
@@ -193,14 +190,10 @@ export default function Sidebar() {
               />
             </div>
             <div className="min-w-0">
-              <p
-                className={`${pixel.className} text-[14px] font-bold text-black dark:text-white leading-none truncate`}
-              >
+              <p className="font-display text-[15px] font-bold text-ink leading-none truncate">
                 Mehadi Hasan
               </p>
-              <p
-                className={`${pixel.className} text-[11px] text-violet-600 dark:text-violet-300 mt-1 tracking-widest uppercase`}
-              >
+              <p className="text-[11px] text-faint mt-1.5 tracking-widest uppercase">
                 Portfolio
               </p>
             </div>
@@ -209,23 +202,23 @@ export default function Sidebar() {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 px-3 py-5 space-y-2 overflow-y-auto">
+        <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
           <LayoutGroup id="desktop-nav">
             {links.map(({ label, href, icon: Icon }) => (
               <Link
                 key={label}
                 href={href}
                 onClick={() => setActive(label)}
-                className={`${pixel.className} relative isolate flex items-center gap-3 px-4 py-2.5 text-[13px] font-semibold uppercase tracking-wide border border-transparent transition-colors duration-75 ${
+                className={`relative isolate flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-[14px] font-medium transition-colors duration-100 ${
                   active === label
-                    ? "text-white"
-                    : "text-black/70 dark:text-white/70 hover:text-black dark:hover:text-white hover:bg-violet-50 dark:hover:bg-violet-950/60 hover:border-black/15 dark:hover:border-white/15"
+                    ? "text-ink"
+                    : "text-muted hover:text-ink hover:bg-soft"
                 }`}
               >
                 {active === label && (
                   <motion.span
                     layoutId="desktop-active-pill"
-                    className="absolute -inset-px pix-frame pix-fill bg-violet-600"
+                    className="absolute inset-0 rounded-lg bg-soft ring-1 ring-line"
                     style={{ zIndex: -1 }}
                     transition={springTransition}
                   />
@@ -236,26 +229,17 @@ export default function Sidebar() {
                   className="flex-shrink-0 relative z-10"
                 />
                 <span className="relative z-10">{label}</span>
-                {active === label && (
-                  <PixelSprite
-                    name="arrow"
-                    size={2}
-                    className="relative z-10 ml-auto pix-blink"
-                  />
-                )}
               </Link>
             ))}
           </LayoutGroup>
         </nav>
 
         {/* Bottom */}
-        <div className="px-5 py-6 border-t border-black/10 dark:border-white/10 space-y-5">
+        <div className="px-5 py-6 border-t border-line space-y-5">
           <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 bg-emerald-500 animate-pulse" />
-            <span
-              className={`${pixel.className} text-[12px] text-black/70 dark:text-white/70 tracking-widest uppercase font-semibold`}
-            >
-              Available
+            <span className="w-2 h-2 rounded-full bg-ok animate-pulse" />
+            <span className="text-xs font-medium text-muted">
+              Available for opportunities
             </span>
           </div>
           <div className="flex items-center gap-3">
@@ -272,7 +256,7 @@ export default function Sidebar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className={`w-9 h-9 ${pixelSocialBtn}`}
+                  className={`w-9 h-9 ${socialBtn}`}
                 >
                   <Icon size={15} />
                 </Link>
@@ -283,10 +267,10 @@ export default function Sidebar() {
       </aside>
 
       {/* ─── MOBILE TOP BAR ───────────────────────────────────────────── */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-white dark:bg-black border-b border-black/15 dark:border-white/15">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur border-b border-line">
         <div className="flex items-center justify-between px-5 py-3">
           <Link href="#home" className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 overflow-hidden flex-shrink-0 pix-frame">
+            <div className="w-9 h-9 overflow-hidden flex-shrink-0 rounded-full ring-1 ring-line">
               <Image
                 src="/my_image.jpg"
                 alt="Mehadi Hasan"
@@ -295,9 +279,7 @@ export default function Sidebar() {
                 className="object-cover object-top w-full h-full"
               />
             </div>
-            <span
-              className={`${pixel.className} text-[15px] font-bold text-black dark:text-white truncate`}
-            >
+            <span className="font-display text-[16px] font-bold text-ink truncate">
               Mehadi Hasan
             </span>
           </Link>
@@ -307,7 +289,7 @@ export default function Sidebar() {
               onClick={() => setOpen(!open)}
               aria-label="Open menu"
               whileTap={shouldReduceMotion ? {} : { scale: 0.92 }}
-              className={`w-9 h-9 flex-shrink-0 ${pixelSocialBtn}`}
+              className={`w-9 h-9 flex-shrink-0 ${socialBtn}`}
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
@@ -333,20 +315,20 @@ export default function Sidebar() {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="lg:hidden fixed inset-0 z-[60] bg-white dark:bg-black flex flex-col"
+            className="lg:hidden fixed inset-0 z-[60] bg-surface flex flex-col"
             variants={mobileMenuVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-3 border-b border-black/15 dark:border-white/15">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-line">
               <Link
                 href="#home"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-3"
               >
-                <div className="w-9 h-9 overflow-hidden flex-shrink-0 pix-frame">
+                <div className="w-9 h-9 overflow-hidden flex-shrink-0 rounded-full ring-1 ring-line">
                   <Image
                     src="/my_image.jpg"
                     alt="Mehadi Hasan"
@@ -355,9 +337,7 @@ export default function Sidebar() {
                     className="object-cover object-top w-full h-full"
                   />
                 </div>
-                <span
-                  className={`${pixel.className} text-[15px] font-bold text-black dark:text-white`}
-                >
+                <span className="font-display text-[16px] font-bold text-ink">
                   Mehadi Hasan
                 </span>
               </Link>
@@ -366,7 +346,7 @@ export default function Sidebar() {
                 <button
                   onClick={() => setOpen(false)}
                   aria-label="Close menu"
-                  className={`w-9 h-9 ${pixelSocialBtn}`}
+                  className={`w-9 h-9 ${socialBtn}`}
                 >
                   <X size={17} strokeWidth={2} />
                 </button>
@@ -374,7 +354,7 @@ export default function Sidebar() {
             </div>
 
             {/* Links */}
-            <nav className="flex-1 px-5 pt-6 space-y-3 overflow-y-auto">
+            <nav className="flex-1 px-5 pt-6 space-y-2 overflow-y-auto">
               <LayoutGroup id="mobile-nav">
                 {links.map(({ label, href, icon: Icon }, i) => (
                   <motion.div
@@ -391,16 +371,14 @@ export default function Sidebar() {
                         setActive(label);
                         setOpen(false);
                       }}
-                      className={`${pixel.className} relative isolate flex items-center gap-4 px-5 py-3.5 text-lg font-semibold uppercase tracking-wide pix-frame pix-soft pix-bv pix-press ${
-                        active === label
-                          ? "text-white"
-                          : "text-black dark:text-white"
+                      className={`relative isolate flex items-center gap-4 rounded-xl px-5 py-3.5 text-lg font-medium ${
+                        active === label ? "text-ink" : "text-muted"
                       }`}
                     >
                       {active === label && (
                         <motion.span
                           layoutId="mobile-active-pill"
-                          className="absolute inset-0 pix-fill bg-violet-600"
+                          className="absolute inset-0 rounded-xl bg-soft ring-1 ring-line"
                           style={{ zIndex: -1 }}
                           transition={springTransition}
                         />
@@ -418,10 +396,8 @@ export default function Sidebar() {
             </nav>
 
             {/* Socials */}
-            <div className="px-5 py-7 border-t border-black/15 dark:border-white/15">
-              <p
-                className={`${pixel.className} text-[12px] text-violet-600 dark:text-violet-300 uppercase tracking-widest mb-4`}
-              >
+            <div className="px-5 py-7 border-t border-line">
+              <p className="eyebrow mb-4">
                 Find me on
               </p>
               <div className="flex items-center gap-4">
@@ -438,7 +414,7 @@ export default function Sidebar() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={label}
-                      className={`w-11 h-11 ${pixelSocialBtn}`}
+                      className={`w-11 h-11 ${socialBtn}`}
                     >
                       <Icon size={17} />
                     </Link>

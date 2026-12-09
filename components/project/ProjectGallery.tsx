@@ -14,7 +14,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { press } from "../shared/pixel-fonts";
 
 type Shot = { src: string; alt: string };
 
@@ -66,7 +65,7 @@ export default function ProjectGallery({ shots }: { shots: Shot[] }) {
           return (
             <figure
               key={s.src}
-              className="pix-frame pix-soft bg-white dark:bg-black p-2 mb-5 break-inside-avoid"
+              className="card overflow-hidden p-1.5 mb-5 break-inside-avoid"
             >
               <button
                 type="button"
@@ -75,7 +74,7 @@ export default function ProjectGallery({ shots }: { shots: Shot[] }) {
                   setOpen(i);
                 }}
                 aria-label={`Enlarge screenshot ${i + 1}`}
-                className="block w-full cursor-zoom-in outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                className="block w-full cursor-zoom-in rounded-xl overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -104,7 +103,7 @@ export default function ProjectGallery({ shots }: { shots: Shot[] }) {
             type="button"
             onClick={() => setOpen(null)}
             aria-label="Close"
-            className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center pix-frame pix-soft bg-white text-black outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+            className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-full bg-white text-black hover:bg-white/90 outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <X size={18} />
           </button>
@@ -118,7 +117,7 @@ export default function ProjectGallery({ shots }: { shots: Shot[] }) {
                   go(-1);
                 }}
                 aria-label="Previous screenshot"
-                className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center pix-frame pix-soft bg-white text-black outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full bg-white text-black hover:bg-white/90 outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 <ChevronLeft size={20} />
               </button>
@@ -129,7 +128,7 @@ export default function ProjectGallery({ shots }: { shots: Shot[] }) {
                   go(1);
                 }}
                 aria-label="Next screenshot"
-                className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center pix-frame pix-soft bg-white text-black outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-full bg-white text-black hover:bg-white/90 outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 <ChevronRight size={20} />
               </button>
@@ -141,11 +140,11 @@ export default function ProjectGallery({ shots }: { shots: Shot[] }) {
             src={current.src}
             alt={current.alt}
             onClick={(e) => e.stopPropagation()}
-            className="max-w-full max-h-[78vh] w-auto h-auto object-contain bg-white"
+            className="max-w-full max-h-[78vh] w-auto h-auto object-contain bg-white rounded-lg"
           />
           <p
             onClick={(e) => e.stopPropagation()}
-            className={`${press.className} mt-4 text-center text-[9px] text-white/50`}
+            className="mt-4 text-center text-xs text-white/60 tabular-nums"
           >
             {(open ?? 0) + 1}/{visible.length}
           </p>

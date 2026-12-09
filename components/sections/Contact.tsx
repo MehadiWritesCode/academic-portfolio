@@ -12,11 +12,10 @@
  * Original Author: Md. Mehadi Hasan
  */
 
-import { Mail, Send, MapPin } from "lucide-react";
+import { Mail, Send, MapPin, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
-import { pixel, press } from "../shared/pixel-fonts";
-import PixelSprite from "../shared/PixelSprite";
+import SectionHeader from "@/ui/SectionHeader";
 
 function GithubIcon({ size = 16 }: { size?: number }) {
   return (
@@ -62,12 +61,6 @@ const socials = [
     href: "https://x.com/Mehadi_Hasan68",
   },
 ];
-
-// Shared pixel input look: soft frame, turns violet on focus
-const fieldClass =
-  "block w-full pix-frame pix-soft pix-bv bg-white dark:bg-black px-4 py-3 text-[14px] text-black dark:text-white placeholder:text-black/35 dark:placeholder:text-white/35 outline-none focus:[--pix-c:var(--pix-violet)] focus:[--pix-b:3px]";
-
-const labelClass = `${press.className} block text-[8px] leading-none uppercase text-black/50 dark:text-white/50 mb-3`;
 
 export default function Contact() {
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">(
@@ -116,111 +109,66 @@ export default function Contact() {
   }
 
   return (
-    <section className="lg:ml-[240px] pt-20 pb-16 relative overflow-hidden bg-white dark:bg-black">
-      {/* Chapter break */}
-      <div className="absolute top-0 inset-x-0 h-2 pix-dither pointer-events-none" />
-
-      {/* Subtle grid background */}
-      <div
-        className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05] pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-
-      {/* Large ghosted number */}
-      <span
-        className={`${pixel.className} absolute right-8 top-10 font-bold text-[200px] leading-none text-black/[0.025] dark:text-white/[0.04] select-none pointer-events-none hidden lg:block`}
-      >
-        07
-      </span>
-
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-8 lg:px-16">
-        {/* Section label */}
-        <div className="flex items-center gap-4 mb-10 lg:mb-16">
-          <span
-            className={`${press.className} pix-frame pix-fill pix-dr-amber px-3 py-2 text-[10px] leading-none`}
-          >
-            STAGE 07
-          </span>
-          <span
-            className={`${press.className} text-[10px] leading-none text-black/45 dark:text-white/45`}
-          >
-            CONTACT
-          </span>
-          <div className="flex-1 pix-divider" />
-        </div>
-
+    <section className="section">
+      <div className="container-x">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
           {/* ── Left ── */}
           <div>
-            <h2
-              className={`${pixel.className} font-bold text-[clamp(1.8rem,3.4vw,2.7rem)] text-black dark:text-white leading-[1.15] mb-6`}
-            >
-              Let&apos;s build{" "}
-              <span className="text-violet-600 dark:text-violet-300 [text-shadow:3px_3px_0_#fcd34d] dark:[text-shadow:3px_3px_0_#b45309]">
-                something
-              </span>
-              <br />
-              great together.
-            </h2>
-            <p className="text-black/50 dark:text-white/50 text-[1.05rem] leading-relaxed mb-10">
-              Whether you have a project in mind, want to collaborate, or just
-              want to say hi — my inbox is always open.
-            </p>
+            <SectionHeader
+              eyebrow="Contact"
+              title={
+                <>
+                  Let&apos;s build something{" "}
+                  <span className="text-muted">great together.</span>
+                </>
+              }
+              description="Whether you have a project in mind, want to collaborate, or just want to say hi — my inbox is always open."
+              className="mb-10"
+            />
 
             <Link
               href="mailto:mehedihasan6838@gmail.com"
-              className={`${pixel.className} group inline-flex items-center gap-3 mx-[2px] mb-8 max-w-[calc(100%-4px)] px-5 sm:px-7 py-3.5 text-[15px] sm:text-base font-semibold break-all sm:break-normal pix-frame pix-fill pix-dr-amber pix-lift pix-press outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black`}
+              className="btn-primary group mb-8 max-w-full !px-6 !py-3.5 break-all sm:break-normal"
             >
-              <Mail size={18} strokeWidth={2.5} className="flex-shrink-0" />
+              <Mail size={17} strokeWidth={2.25} className="flex-shrink-0" />
               mehedihasan6838@gmail.com
               <Send
                 size={14}
-                strokeWidth={2.5}
-                className="flex-shrink-0 group-hover:translate-x-px group-hover:-translate-y-px"
+                strokeWidth={2.25}
+                className="flex-shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               />
             </Link>
 
-            <div className="flex items-center gap-2.5 text-black/55 dark:text-white/55 text-sm mb-10">
-              <MapPin size={14} strokeWidth={2.5} className="flex-shrink-0" />
+            <div className="flex items-center gap-2.5 text-muted text-sm mb-10">
+              <MapPin size={14} strokeWidth={2.25} className="flex-shrink-0" />
               <span>Dhaka, Bangladesh · UTC+6</span>
             </div>
 
             {/* Social links */}
-            <p
-              className={`${press.className} text-[10px] leading-none text-violet-600 dark:text-violet-300 mb-5`}
-            >
-              FIND ME ON
-            </p>
-            <div className="space-y-4">
+            <p className="eyebrow mb-4">Find me on</p>
+            <div className="space-y-3">
               {socials.map(({ icon: Icon, label, handle, href }) => (
                 <Link
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center gap-4 mx-[2px] p-4 pix-frame pix-soft pix-bv pix-hot pix-lift pix-press bg-white dark:bg-black outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                  className="group card card-hover flex items-center gap-4 p-4 outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
                 >
-                  <div className="w-10 h-10 flex items-center justify-center flex-shrink-0 pix-frame pix-soft bg-white dark:bg-black text-black/60 dark:text-white/60 group-hover:bg-violet-600 group-hover:text-white group-hover:[--pix-c:var(--pix-line)]">
+                  <div className="w-10 h-10 flex items-center justify-center flex-shrink-0 rounded-full bg-soft text-muted group-hover:bg-ink group-hover:text-surface transition-colors">
                     <Icon size={16} />
                   </div>
                   <div className="min-w-0">
-                    <p
-                      className={`${pixel.className} text-[15px] font-bold leading-none text-black dark:text-white`}
-                    >
+                    <p className="font-display text-[15px] font-semibold leading-none text-ink">
                       {label}
                     </p>
-                    <p className="mt-1.5 text-[12px] text-black/50 dark:text-white/50 truncate">
+                    <p className="mt-1.5 text-[12px] text-faint truncate">
                       {handle}
                     </p>
                   </div>
-                  <PixelSprite
-                    name="arrow"
-                    size={2}
-                    className="ml-auto flex-shrink-0 text-black/25 dark:text-white/25 group-hover:text-violet-600 dark:group-hover:text-violet-300 group-hover:pix-blink"
+                  <ArrowUpRight
+                    size={16}
+                    className="ml-auto flex-shrink-0 text-faint group-hover:text-ink transition-colors"
                   />
                 </Link>
               ))}
@@ -230,20 +178,12 @@ export default function Contact() {
           {/* ── Right: Form ── */}
           <form
             onSubmit={handleSubmit}
-            className="relative mx-[2px] pix-frame pix-bv pix-dr bg-white dark:bg-black p-5 pt-9 sm:p-8 sm:pt-10"
+            className="card p-6 sm:p-8 shadow-[0_10px_40px_-20px_rgba(15,23,42,0.2)]"
           >
-            <span
-              className={`${press.className} absolute -top-[9px] left-4 px-2 py-1 bg-amber-300 text-black text-[9px] leading-none`}
-            >
-              NEW MESSAGE
-            </span>
-
-            <h3
-              className={`${pixel.className} font-bold text-xl text-black dark:text-white mb-1`}
-            >
+            <h3 className="font-display font-semibold text-xl text-ink mb-1">
               Send a message
             </h3>
-            <p className="text-black/50 dark:text-white/50 text-sm mb-8">
+            <p className="text-muted text-sm mb-8">
               I typically reply within 24 hours.
             </p>
 
@@ -266,10 +206,10 @@ export default function Contact() {
               </div>
 
               <div>
-                <label htmlFor="contact-name" className={labelClass}>
+                <label htmlFor="contact-name" className="field-label">
                   Name
                 </label>
-                <div className="mx-[2px]">
+                <div>
                   <input
                     id="contact-name"
                     type="text"
@@ -279,16 +219,16 @@ export default function Contact() {
                     placeholder="Enter your name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className={fieldClass}
+                    className="field"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="contact-email" className={labelClass}>
+                <label htmlFor="contact-email" className="field-label">
                   Email
                 </label>
-                <div className="mx-[2px]">
+                <div>
                   <input
                     id="contact-email"
                     type="email"
@@ -298,16 +238,16 @@ export default function Contact() {
                     placeholder="Enter your email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className={fieldClass}
+                    className="field"
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="contact-message" className={labelClass}>
+                <label htmlFor="contact-message" className="field-label">
                   Message
                 </label>
-                <div className="mx-[2px]">
+                <div>
                   <textarea
                     id="contact-message"
                     rows={5}
@@ -316,26 +256,25 @@ export default function Contact() {
                     placeholder="Tell me about your project..."
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className={`${fieldClass} resize-none`}
+                    className="field resize-none"
                   />
                 </div>
               </div>
 
-              <div className="mx-[2px]">
+              <div>
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className={`${pixel.className} w-full flex items-center justify-center gap-2 px-6 py-3.5 text-base font-semibold uppercase tracking-wide pix-frame pix-fill pix-dr-amber pix-lift pix-press outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black disabled:opacity-60 disabled:pointer-events-none`}
+                  className="btn-primary w-full !py-3.5"
                 >
                   {status === "sending" ? (
                     <>
-                      Sending
-                      <span className="pix-blink">...</span>
+                      Sending…
                     </>
                   ) : (
                     <>
                       Send Message
-                      <Send size={15} strokeWidth={2.5} />
+                      <Send size={15} strokeWidth={2.25} />
                     </>
                   )}
                 </button>
@@ -345,20 +284,17 @@ export default function Contact() {
                 {status === "done" && (
                   <div
                     role="status"
-                    className="mx-[2px] flex items-start gap-3 pix-frame [--pix-c:#10b981] bg-emerald-50 dark:bg-emerald-400/10 px-4 py-3"
+                    className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 dark:border-emerald-400/30 dark:bg-emerald-400/10 px-4 py-3"
                   >
-                    <PixelSprite
-                      name="heart"
-                      size={2}
-                      className="mt-[3px] flex-shrink-0 text-emerald-600 dark:text-emerald-400"
+                    <CheckCircle2
+                      size={18}
+                      className="mt-0.5 flex-shrink-0 text-emerald-600 dark:text-emerald-400"
                     />
                     <div>
-                      <p
-                        className={`${press.className} text-[8px] leading-none text-emerald-700 dark:text-emerald-300`}
-                      >
-                        MESSAGE SENT
+                      <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                        Message sent
                       </p>
-                      <p className="mt-2 text-sm text-black/70 dark:text-white/70">
+                      <p className="mt-1 text-sm text-muted">
                         Thanks! I&apos;ll reply soon.
                       </p>
                     </div>
@@ -367,14 +303,12 @@ export default function Contact() {
                 {status === "error" && (
                   <div
                     role="alert"
-                    className="mx-[2px] pix-frame [--pix-c:#ef4444] bg-red-50 dark:bg-red-400/10 px-4 py-3"
+                    className="rounded-xl border border-red-200 bg-red-50 dark:border-red-400/30 dark:bg-red-400/10 px-4 py-3"
                   >
-                    <p
-                      className={`${press.className} text-[8px] leading-none text-red-700 dark:text-red-300`}
-                    >
-                      GAME OVER
+                    <p className="text-sm font-semibold text-red-700 dark:text-red-300">
+                      Couldn&apos;t send
                     </p>
-                    <p className="mt-2 text-sm text-black/70 dark:text-white/70">
+                    <p className="mt-1 text-sm text-muted">
                       Something went wrong. Try again.
                     </p>
                   </div>

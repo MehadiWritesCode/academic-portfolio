@@ -21,7 +21,6 @@ import Sidebar from "@/components/layout/Sidebar";
 import Hobbies from "@/components/sections/Hobbies";
 import SectionWrapper from "@/ui/SectionWrapper";
 import RabbitHoles from "@/components/sections/RabbitHoles";
-import FootballPet from "@/components/shared/FootballPet";
 import Education from "@/components/sections/Education";
 import Achievements from "@/components/sections/Achievements";
 
@@ -59,7 +58,7 @@ export default function Home() {
   };
 
   return (
-    <main className="bg-white dark:bg-black text-black dark:text-white">
+    <main className="bg-surface text-ink">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -101,8 +100,6 @@ export default function Home() {
       </SectionWrapper>
 
       <Footer />
-
-      <FootballPet />
     </main>
   );
 }

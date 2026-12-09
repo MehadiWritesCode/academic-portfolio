@@ -14,187 +14,544 @@
 
 // components/RabbitHoles.tsx
 
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import type {
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+} from "react";
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { ArrowUpRight } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+} from "lucide-react";
 import { PROJECTS } from "../../data/project.data.viz";
-import { pixel, press } from "../shared/pixel-fonts";
-import PixelSprite from "../shared/PixelSprite";
+import SectionHeader from "@/ui/SectionHeader";
 
 const SITE = "https://space-viz.netlify.app";
+const AUTO_MS = 8000; // time each slide stays; the active dot fills over this duration
+const SLIDE_MS = 650; // slide transition
+const EASE = "cubic-bezier(0.22, 0.9, 0.24, 1)";
+
+type Project = (typeof PROJECTS)[number];
+const N = PROJECTS.length;
+const LOOP = N >= 4; // infinite loop needs a few slides; fewer → plain grid
+
+/* ---------- media-query helpers (SSR-safe, no setState in effects) ---------- */
+
+function useMedia(query: string) {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(query);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
+
+const iconBtn =
+  "grid h-9 w-9 place-items-center rounded-full text-ink outline-none transition-colors hover:bg-line focus-visible:ring-2 focus-visible:ring-ink/40";
+
+/* ---------- Card ---------- */
+
+function ProjectCard({
+  project,
+  interactive,
+}: {
+  project: Project;
+  interactive: boolean;
+}) {
+  return (
+    <Link
+      href={`${SITE}/viz/${project.id}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      tabIndex={interactive ? 0 : -1}
+      aria-hidden={interactive ? undefined : true}
+      className="group card card-hover relative flex h-full flex-col overflow-hidden p-5 outline-none focus-visible:ring-2 focus-visible:ring-ink/40 sm:p-6"
+    >
+      {/* Neutral icon tile (same as Education / Achievements) + chip.
+          The project colour is the only accent: the badge dot. */}
+      <div className="relative flex items-center justify-between gap-3">
+        <span
+          aria-hidden
+          className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-xl bg-soft font-display text-[20px] leading-none text-muted transition-colors group-hover:text-ink"
+        >
+          {project.icon}
+        </span>
+
+        <span className="chip min-w-0 gap-2 !text-ink">
+          <span
+            aria-hidden
+            className="h-1.5 w-1.5 flex-shrink-0 rounded-full"
+            style={{ backgroundColor: project.color }}
+          />
+          <span className="truncate">{project.badge}</span>
+          <span className="flex-shrink-0 font-normal text-faint">
+            {project.year}
+          </span>
+        </span>
+      </div>
+
+      {/* Title */}
+      <div className="mt-6">
+        <h3 className="font-display text-[22px] font-semibold leading-tight tracking-tight text-ink">
+          {project.title}
+        </h3>
+        <p className="mt-1.5 text-[13px] leading-snug text-faint">
+          {project.subtitle}
+        </p>
+      </div>
+
+      <p className="mt-4 line-clamp-3 max-w-prose text-[14px] leading-[1.7] text-muted">
+        {project.description}
+      </p>
+
+      {/* Details — ruled rows, like the Books list */}
+      <dl className="mt-auto pt-6">
+        {project.details.slice(0, 4).map((d) => (
+          <div
+            key={d.label}
+            className="flex items-baseline justify-between gap-4 border-t border-line py-2.5 text-[13px]"
+          >
+            <dt className="flex-shrink-0 text-faint">{d.label}</dt>
+            <dd
+              title={d.value}
+              className="min-w-0 truncate text-right font-medium text-ink"
+            >
+              {d.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {/* Footer action */}
+      <div className="flex items-center justify-between border-t border-line pt-4 text-[13px] font-semibold text-ink">
+        <span>Launch simulation</span>
+        <span className="grid h-8 w-8 place-items-center rounded-full border border-line transition-colors duration-200 group-hover:border-ink">
+          <ArrowUpRight
+            size={14}
+            strokeWidth={2.25}
+            className="transition-transform duration-200 group-hover:-translate-y-px group-hover:translate-x-px"
+          />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+/* ---------- Section ---------- */
 
 export default function RabbitHoles() {
+  const regionRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  // Carousel position. Slides are rendered 3× ([clones][real][clones]);
+  // `p` is the index of the left-most slide, resting in the middle copy.
+  const [p, setP] = useState(LOOP ? N : 0);
+  const [offset, setOffset] = useState(0); // live drag offset in px
+  const [animating, setAnimating] = useState(false);
+  const [step, setStep] = useState(0); // slide width + gap in px
+  const [cycle, setCycle] = useState(0); // restarts the autoplay progress
+
+  const [dragging, setDragging] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [inView, setInView] = useState(true);
+  const [userPaused, setUserPaused] = useState<boolean | null>(null);
+
+  const reducedMotion = useMedia("(prefers-reduced-motion: reduce)");
+  const twoUp = useMedia("(min-width: 768px)");
+  const perView = twoUp ? 2 : 1;
+
+  const manualPaused = userPaused ?? reducedMotion;
+  const paused = manualPaused || hovering || dragging || !inView;
+
+  const index = ((p % N) + N) % N; // which project is first in view
+
+  /* ----- movement ----- */
+
+  const goBy = useCallback((delta: number) => {
+    if (!delta) return;
+    setAnimating(true);
+    setP((v) => v + delta);
+    setCycle((c) => c + 1);
+  }, []);
+
+  // Any manual navigation stops autoplay so nothing moves while someone is reading
+  const manualBy = useCallback(
+    (delta: number) => {
+      setUserPaused(true);
+      goBy(delta);
+    },
+    [goBy],
+  );
+
+  const goTo = (i: number) => {
+    let delta = i - index;
+    if (delta > N / 2) delta -= N;
+    if (delta < -N / 2) delta += N;
+    manualBy(delta);
+  };
+
+  // After a slide finishes, silently hop back to the middle copy (looks identical)
+  const settle = useCallback(() => {
+    setAnimating(false);
+    setP((v) => (v < N ? v + N : v >= 2 * N ? v - N : v));
+  }, []);
+
+  useEffect(() => {
+    if (!animating) return;
+    const id = window.setTimeout(settle, SLIDE_MS + 150); // fallback if transitionend never fires
+    return () => window.clearTimeout(id);
+  }, [animating, p, settle]);
+
+  /* ----- measure slide width ----- */
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const first = track?.firstElementChild as HTMLElement | null;
+    if (!track || !first) return;
+    const ro = new ResizeObserver(() => {
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      setStep(first.getBoundingClientRect().width + gap);
+    });
+    ro.observe(first); // fires once immediately
+    return () => ro.disconnect();
+  }, []);
+
+  /* ----- pause autoplay while off-screen ----- */
+
+  useEffect(() => {
+    const el = regionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.2 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  /* ----- trackpad horizontal swipe ----- */
+
+  const goByRef = useRef(manualBy);
+  useEffect(() => {
+    goByRef.current = manualBy;
+  });
+
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || !LOOP) return;
+    let lastEvt = 0;
+    let lastFire = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 6)
+        return;
+      e.preventDefault(); // also blocks the browser's back/forward swipe
+      const now = performance.now();
+      const gestureStart = now - lastEvt > 120; // inertia events keep coming; ignore them
+      lastEvt = now;
+      if (!gestureStart || now - lastFire < 350) return;
+      lastFire = now;
+      goByRef.current(e.deltaX > 0 ? 1 : -1);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  /* ----- drag / swipe (mouse, touch, pen) ----- */
+
+  const drag = useRef({
+    active: false,
+    moved: false,
+    startX: 0,
+    lastX: 0,
+    lastT: 0,
+    v: 0,
+  });
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!step || animating || (e.pointerType === "mouse" && e.button !== 0))
+      return;
+    drag.current = {
+      active: true,
+      moved: false,
+      startX: e.clientX,
+      lastX: e.clientX,
+      lastT: performance.now(),
+      v: 0,
+    };
+  };
+
+  const finishDrag = () => {
+    const d = drag.current;
+    if (!d.active) return;
+    d.active = false;
+    if (!d.moved) return;
+
+    const dx = d.lastX - d.startX;
+    const v = performance.now() - d.lastT > 100 ? 0 : d.v; // px/ms, 0 if the pointer rested
+    const units = (dx + v * 220) / step; // projected distance in cards
+    let delta = -Math.sign(units) * Math.floor(Math.abs(units) + 0.65);
+    delta = Math.max(-2, Math.min(2, delta));
+
+    setDragging(false);
+    setOffset(0);
+    setAnimating(true);
+    setUserPaused(true);
+    if (delta) {
+      setP((x) => x + delta);
+      setCycle((c) => c + 1);
+    }
+  };
+
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d.active) return;
+    if (e.pointerType === "mouse" && e.buttons === 0) {
+      finishDrag(); // button was released outside the window
+      return;
+    }
+    const dx = e.clientX - d.startX;
+    if (!d.moved && Math.abs(dx) > 6) {
+      d.moved = true;
+      setDragging(true);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+    }
+    if (!d.moved) return;
+    const now = performance.now();
+    if (now > d.lastT) d.v = (e.clientX - d.lastX) / (now - d.lastT);
+    d.lastX = e.clientX;
+    d.lastT = now;
+    setOffset(dx);
+  };
+
+  // Don't follow the card link if the user was dragging
+  const onClickCapture = (e: ReactMouseEvent) => {
+    if (drag.current.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+      drag.current.moved = false;
+    }
+  };
+
+  /* ----- render ----- */
+
+  const slides = LOOP ? [...PROJECTS, ...PROJECTS, ...PROJECTS] : PROJECTS;
+  const tx = -p * step + offset;
+
   return (
-    <section className="lg:ml-[240px] pt-20 pb-16 relative overflow-hidden bg-white dark:bg-black">
-      {/* Chapter break */}
-      <div className="absolute top-0 inset-x-0 h-2 pix-dither pointer-events-none" />
+    <section id="rabbit-holes" className="section section-soft">
+      {/* Autoplay progress: the active dot fills; the slide advances when it completes */}
+      <style>{`@keyframes rh-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}`}</style>
 
-      {/* Subtle grid background */}
-      <div
-        className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05] pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-
-      {/* Large ghosted number */}
-      <span
-        className={`${pixel.className} absolute right-8 top-10 font-bold text-[200px] leading-none text-black/[0.025] dark:text-white/[0.04] select-none pointer-events-none hidden lg:block`}
-      >
-        06
-      </span>
-
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-8 lg:px-16">
-        {/* Section label */}
-        <div className="flex items-center gap-4 mb-10 lg:mb-16">
-          <span
-            className={`${press.className} pix-frame pix-fill pix-dr-amber px-3 py-2 text-[10px] leading-none`}
-          >
-            STAGE 06
-          </span>
-          <span
-            className={`${press.className} text-[10px] leading-none text-black/45 dark:text-white/45`}
-          >
-            RABBIT HOLES
-          </span>
-          <div className="flex-1 pix-divider" />
-        </div>
-
-        {/* Heading */}
-        <div className="flex items-end justify-between gap-6 mb-10">
-          <div>
-            <h2
-              className={`${pixel.className} font-bold text-[clamp(1.8rem,3.4vw,2.7rem)] text-black dark:text-white leading-[1.15]`}
+      <div className="container-x">
+        <SectionHeader
+          eyebrow="Rabbit holes"
+          title={
+            <>
+              Down the <span className="text-muted">rabbit hole</span>
+            </>
+          }
+          description="Interactive physics simulations and space visualizations built with WebGL & Three.js."
+          action={
+            <Link
+              href={SITE}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ghost hidden md:inline-flex flex-shrink-0 !px-5 !py-2.5"
             >
-              Down the{" "}
-              <span className="text-violet-600 dark:text-violet-300 [text-shadow:3px_3px_0_#fcd34d] dark:[text-shadow:3px_3px_0_#b45309]">
-                rabbit hole
-              </span>
-            </h2>
-            <p className="text-black/50 dark:text-white/50 mt-3 text-[14px] leading-relaxed max-w-md">
-              Interactive physics simulations and space visualizations built
-              with WebGL &amp; Three.js.
-            </p>
+              Open Space Viz
+              <ArrowUpRight size={14} strokeWidth={2.25} />
+            </Link>
+          }
+          className="mb-10"
+        />
+
+        {!LOOP ? (
+          <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
+            {PROJECTS.map((project) => (
+              <ProjectCard key={project.id} project={project} interactive />
+            ))}
           </div>
+        ) : (
+          <div
+            ref={regionRef}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Space visualizations"
+            onPointerEnter={(e) =>
+              e.pointerType === "mouse" && setHovering(true)
+            }
+            onPointerLeave={(e) =>
+              e.pointerType === "mouse" && setHovering(false)
+            }
+            onFocus={(e) => {
+              // Only keyboard focus pauses; a mouse click on a button must not freeze autoplay
+              if (e.target.matches(":focus-visible")) setHovering(true);
+            }}
+            onBlur={() => setHovering(false)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft") manualBy(-1);
+              if (e.key === "ArrowRight") manualBy(1);
+            }}
+          >
+            {/* Viewport — clips the track; vertical padding keeps hover lift unclipped */}
+            <div
+              ref={viewportRef}
+              className="-my-3 overflow-hidden px-1 py-3 -mx-1"
+            >
+              <div
+                ref={trackRef}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={finishDrag}
+                onPointerCancel={finishDrag}
+                onPointerLeave={() => {
+                  if (!drag.current.moved) drag.current.active = false;
+                }}
+                onClickCapture={onClickCapture}
+                onDragStart={(e) => e.preventDefault()}
+                onTransitionEnd={(e) => {
+                  if (
+                    e.target === e.currentTarget &&
+                    e.propertyName === "transform"
+                  ) {
+                    settle();
+                  }
+                }}
+                aria-live={paused ? "polite" : "off"}
+                className={`flex touch-pan-y select-none gap-5 sm:gap-6 ${
+                  dragging ? "cursor-grabbing" : "md:cursor-grab"
+                }`}
+                style={{
+                  transform: `translate3d(${tx}px,0,0)`,
+                  transition:
+                    animating && !reducedMotion
+                      ? `transform ${SLIDE_MS}ms ${EASE}`
+                      : "none",
+                  willChange: "transform",
+                }}
+              >
+                {slides.map((project, pos) => (
+                  <div
+                    key={`${pos}-${project.id}`}
+                    className="min-w-0 shrink-0 basis-[86%] sm:basis-[92%] md:basis-[calc(50%-12px)]"
+                  >
+                    <ProjectCard
+                      project={project}
+                      interactive={pos >= p && pos < p + perView}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Controls */}
+            <div className="mt-7 flex items-center justify-between gap-4">
+              <div className="inline-flex items-center rounded-full border border-line p-1">
+                <button
+                  type="button"
+                  onClick={() => manualBy(-1)}
+                  aria-label="Previous slide"
+                  className={iconBtn}
+                >
+                  <ChevronLeft size={16} strokeWidth={2.25} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUserPaused(!manualPaused)}
+                  aria-label={
+                    manualPaused ? "Play auto-slide" : "Pause auto-slide"
+                  }
+                  aria-pressed={manualPaused}
+                  className={iconBtn}
+                >
+                  {manualPaused ? (
+                    <Play size={15} strokeWidth={2.25} />
+                  ) : (
+                    <Pause size={15} strokeWidth={2.25} />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => manualBy(1)}
+                  aria-label="Next slide"
+                  className={iconBtn}
+                >
+                  <ChevronRight size={16} strokeWidth={2.25} />
+                </button>
+              </div>
+
+              <div className="flex items-center">
+                {PROJECTS.map((project, i) => {
+                  const active = i === index;
+                  return (
+                    <button
+                      key={project.id}
+                      type="button"
+                      onClick={() => goTo(i)}
+                      aria-label={`Go to slide ${i + 1}`}
+                      aria-current={active}
+                      className="flex h-9 items-center px-[3px] outline-none"
+                    >
+                      <span
+                        className={`block h-1.5 overflow-hidden rounded-full bg-line transition-[width] duration-300 ${
+                          active ? "w-10" : "w-1.5"
+                        }`}
+                      >
+                        {active && (
+                          <span
+                            key={cycle}
+                            onAnimationEnd={() => goBy(1)}
+                            className="block h-full w-full origin-left rounded-full bg-ink"
+                            style={{
+                              animation: `rh-fill ${AUTO_MS}ms linear forwards`,
+                              animationPlayState: paused ? "paused" : "running",
+                            }}
+                          />
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-10 flex flex-col items-center gap-5">
           <Link
             href={SITE}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${pixel.className} hidden md:inline-flex items-center gap-2 px-3.5 py-2 mr-1 text-[13px] font-semibold uppercase tracking-wide pix-frame pix-bv pix-dr pix-amber pix-press bg-white dark:bg-black text-black dark:text-white flex-shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-violet-500`}
+            className="btn-ghost md:hidden !px-5 !py-2.5"
           >
             Open Space Viz
-            <ArrowUpRight size={14} strokeWidth={2.5} />
+            <ArrowUpRight size={14} strokeWidth={2.25} />
           </Link>
-        </div>
-
-        {/* Cards grid */}
-        <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
-          {PROJECTS.map((project) => (
-            <Link
-              key={project.id}
-              href={`${SITE}/viz/${project.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              // each card's hard drop block takes the simulation's own colour
-              style={{ "--pix-drop": project.color } as CSSProperties}
-              className="group flex flex-col mx-[2px] pix-frame pix-soft pix-bv pix-hot pix-lift pix-press bg-white dark:bg-black outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black"
-            >
-              {/* Colour strip */}
-              <div
-                className="flex items-center justify-between gap-3 px-4 py-3 text-white"
-                style={{ backgroundColor: project.color }}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    className={`${pixel.className} text-[18px] leading-none flex-shrink-0`}
-                    aria-hidden
-                  >
-                    {project.icon}
-                  </span>
-                  <span
-                    className={`${press.className} text-[8px] leading-none uppercase truncate`}
-                  >
-                    {project.badge}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <span
-                    className={`${press.className} text-[8px] leading-none text-white/80`}
-                  >
-                    {project.year}
-                  </span>
-                  <ArrowUpRight
-                    size={14}
-                    strokeWidth={2.5}
-                    className="group-hover:translate-x-px group-hover:-translate-y-px"
-                  />
-                </div>
-              </div>
-
-              {/* Body */}
-              <div className="flex flex-col flex-1 gap-4 p-5">
-                <div>
-                  <h3
-                    className={`${pixel.className} text-[19px] font-bold leading-tight text-black dark:text-white`}
-                  >
-                    {project.title}
-                  </h3>
-                  <p className="mt-1 text-[12px] text-violet-600 dark:text-violet-300 leading-snug">
-                    {project.subtitle}
-                  </p>
-                </div>
-
-                <p className="text-[13px] text-black/55 dark:text-white/55 leading-relaxed line-clamp-3">
-                  {project.description}
-                </p>
-
-                <div className="border-t border-dashed border-black/20 dark:border-white/20" />
-
-                {/* Stats — 2 × 2 */}
-                <div className="grid grid-cols-2 gap-x-4 gap-y-4 mt-auto">
-                  {project.details.slice(0, 4).map((d) => (
-                    <div key={d.label} className="min-w-0">
-                      <p
-                        className={`${press.className} text-[7px] leading-none uppercase text-black/40 dark:text-white/40 mb-2 truncate`}
-                      >
-                        {d.label}
-                      </p>
-                      <p
-                        title={d.value}
-                        className="text-[12.5px] font-semibold text-black/80 dark:text-white/85 leading-tight truncate"
-                      >
-                        {d.value}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        {/* Next-level hint */}
-        <div className="relative mt-12 mx-[2px] pix-frame pix-soft pix-bv bg-white dark:bg-black px-5 pt-7 pb-5 flex items-center gap-3">
-          <span
-            className={`${press.className} absolute -top-[9px] left-4 px-2 py-1 bg-amber-300 text-black text-[9px] leading-none`}
-          >
-            NEXT LEVEL
-          </span>
-          <PixelSprite
-            name="star"
-            size={2}
-            className="flex-shrink-0 text-amber-500"
-          />
-          <p className="text-[13px] text-black/55 dark:text-white/55">
+          <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-sm text-faint">
+            <span className="chip gap-2 !text-ink">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-ok" />
+              In Progress
+            </span>
             More simulations coming soon — currently building one.
           </p>
-          <PixelSprite
-            name="arrow"
-            size={2}
-            className="ml-auto flex-shrink-0 text-violet-600 dark:text-violet-300 pix-blink"
-          />
         </div>
       </div>
     </section>
