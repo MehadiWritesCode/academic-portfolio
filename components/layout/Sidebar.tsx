@@ -13,8 +13,15 @@
  */
 
 // components/Sidebar.tsx
+//
+// Performance notes (mobile)
+//  - scroll spy runs once per animation frame, with cached section elements
+//  - no backdrop-blur on the fixed top bar (very expensive while scrolling)
+//  - mobile menu fades with opacity only; no layoutId / scale on a full-screen layer
+//  - the desktop sidebar (and its framer-motion layout animations) is not
+//    rendered on mobile at all
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   Menu,
@@ -92,28 +99,25 @@ const socials = [
 // ─── Variants ─────────────────────────────────────────────────────────
 const EASE_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
+// Opacity only: scaling a full-screen layer forces a big repaint on phones
 const mobileMenuVariants: Variants = {
-  hidden: { opacity: 0, y: -8, scale: 0.98 },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.32, ease: EASE_EXPO },
+    transition: { duration: 0.2, ease: "easeOut" },
   },
   exit: {
     opacity: 0,
-    y: -8,
-    scale: 0.98,
-    transition: { duration: 0.22, ease: "easeIn" },
+    transition: { duration: 0.15, ease: "easeIn" },
   },
 };
 
 const mobileLinkVariants: Variants = {
-  hidden: { opacity: 0, x: -16 },
+  hidden: { opacity: 0, x: -12 },
   visible: (i: number) => ({
     opacity: 1,
     x: 0,
-    transition: { delay: 0.06 + i * 0.05, duration: 0.35, ease: EASE_EXPO },
+    transition: { delay: 0.03 + i * 0.03, duration: 0.28, ease: EASE_EXPO },
   }),
 };
 
@@ -122,26 +126,57 @@ const socialVariants: Variants = {
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: 0.1 + i * 0.07, duration: 0.4, ease: EASE_EXPO },
+    transition: { delay: 0.08 + i * 0.05, duration: 0.3, ease: EASE_EXPO },
   }),
 };
 
 // ─── Shared classes ───────────────────────────────────────────────────
 const socialBtn = "icon-btn";
 
+// ─── Helpers ──────────────────────────────────────────────────────────
+
+// true on >= lg. The server snapshot is `true`, so the desktop sidebar is part
+// of the SSR output (no flash on desktop); on phones it is dropped right after
+// hydration so none of its motion work runs there.
+function useIsDesktop() {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia("(min-width: 1024px)");
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia("(min-width: 1024px)").matches,
+    () => true,
+  );
+}
+
 // ─── Component ────────────────────────────────────────────────────────
 export default function Sidebar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("Home");
   const shouldReduceMotion = useReducedMotion();
+  const isDesktop = useIsDesktop();
 
+  // scroll spy: at most one pass per frame, section elements cached
   useEffect(() => {
+    let raf = 0;
+    const cache = new Map<string, HTMLElement | null>();
+    const getEl = (id: string) => {
+      let el = cache.get(id);
+      if (!el) {
+        el = document.getElementById(id);
+        cache.set(id, el);
+      }
+      return el;
+    };
+
     const update = () => {
+      raf = 0;
       const line = window.innerHeight * 0.35;
       let current = links[0].label;
 
       for (const l of links) {
-        const el = document.getElementById(l.href.slice(1));
+        const el = getEl(l.href.slice(1));
         if (el && el.getBoundingClientRect().top <= line) current = l.label;
       }
 
@@ -152,13 +187,17 @@ export default function Sidebar() {
 
       setActive(current);
     };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
 
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, []);
 
@@ -176,98 +215,101 @@ export default function Sidebar() {
   return (
     <>
       {/* ─── DESKTOP SIDEBAR ──────────────────────────────────────────── */}
-      <aside className="hidden lg:flex fixed left-0 top-0 h-screen w-[240px] flex-col bg-surface border-r border-line z-50">
-        {/* Logo */}
-        <div className="px-5 pt-7 pb-6 border-b border-line flex items-center justify-between gap-2">
-          <Link href="#home" className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 overflow-hidden flex-shrink-0 rounded-full ring-1 ring-line">
-              <Image
-                src="/my_image.jpg"
-                alt="Mehadi Hasan"
-                width={36}
-                height={36}
-                className="object-cover object-top w-full h-full"
-              />
-            </div>
-            <div className="min-w-0">
-              <p className="font-display text-[15px] font-bold text-ink leading-none truncate">
-                Mehadi Hasan
-              </p>
-              <p className="text-[11px] text-faint mt-1.5 tracking-widest uppercase">
-                Portfolio
-              </p>
-            </div>
-          </Link>
-          <ThemeToggle />
-        </div>
-
-        {/* Nav */}
-        <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
-          <LayoutGroup id="desktop-nav">
-            {links.map(({ label, href, icon: Icon }) => (
-              <Link
-                key={label}
-                href={href}
-                onClick={() => setActive(label)}
-                className={`relative isolate flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-[14px] font-medium transition-colors duration-100 ${
-                  active === label
-                    ? "text-ink"
-                    : "text-muted hover:text-ink hover:bg-soft"
-                }`}
-              >
-                {active === label && (
-                  <motion.span
-                    layoutId="desktop-active-pill"
-                    className="absolute inset-0 rounded-lg bg-soft ring-1 ring-line"
-                    style={{ zIndex: -1 }}
-                    transition={springTransition}
-                  />
-                )}
-                <Icon
-                  size={16}
-                  strokeWidth={2}
-                  className="flex-shrink-0 relative z-10"
+      {isDesktop && (
+        <aside className="hidden lg:flex fixed left-0 top-0 h-screen w-[240px] flex-col bg-surface border-r border-line z-50">
+          {/* Logo */}
+          <div className="px-5 pt-7 pb-6 border-b border-line flex items-center justify-between gap-2">
+            <Link href="#home" className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 overflow-hidden flex-shrink-0 rounded-full ring-1 ring-line">
+                <Image
+                  src="/my_image.jpg"
+                  alt="Mehadi Hasan"
+                  width={36}
+                  height={36}
+                  className="object-cover object-top w-full h-full"
                 />
-                <span className="relative z-10">{label}</span>
-              </Link>
-            ))}
-          </LayoutGroup>
-        </nav>
+              </div>
+              <div className="min-w-0">
+                <p className="font-display text-[15px] font-bold text-ink leading-none truncate">
+                  Mehadi Hasan
+                </p>
+                <p className="text-[11px] text-faint mt-1.5 tracking-widest uppercase">
+                  Portfolio
+                </p>
+              </div>
+            </Link>
+            <ThemeToggle />
+          </div>
 
-        {/* Bottom */}
-        <div className="px-5 py-6 border-t border-line space-y-5">
-          <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 rounded-full bg-ok animate-pulse" />
-            <span className="text-xs font-medium text-muted">
-              Available for opportunities
-            </span>
-          </div>
-          <div className="flex items-center gap-3">
-            {socials.map(({ icon: Icon, href, label }, i) => (
-              <motion.div
-                key={label}
-                custom={i}
-                variants={socialVariants}
-                initial="hidden"
-                animate="visible"
-              >
+          {/* Nav */}
+          <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+            <LayoutGroup id="desktop-nav">
+              {links.map(({ label, href, icon: Icon }) => (
                 <Link
+                  key={label}
                   href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className={`w-9 h-9 ${socialBtn}`}
+                  onClick={() => setActive(label)}
+                  className={`relative isolate flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-[14px] font-medium transition-colors duration-100 ${
+                    active === label
+                      ? "text-ink"
+                      : "text-muted hover:text-ink hover:bg-soft"
+                  }`}
                 >
-                  <Icon size={15} />
+                  {active === label && (
+                    <motion.span
+                      layoutId="desktop-active-pill"
+                      className="absolute inset-0 rounded-lg bg-soft ring-1 ring-line"
+                      style={{ zIndex: -1 }}
+                      transition={springTransition}
+                    />
+                  )}
+                  <Icon
+                    size={16}
+                    strokeWidth={2}
+                    className="flex-shrink-0 relative z-10"
+                  />
+                  <span className="relative z-10">{label}</span>
                 </Link>
-              </motion.div>
-            ))}
+              ))}
+            </LayoutGroup>
+          </nav>
+
+          {/* Bottom */}
+          <div className="px-5 py-6 border-t border-line space-y-5">
+            <div className="flex items-center gap-2.5">
+              <span className="w-2 h-2 rounded-full bg-ok animate-pulse" />
+              <span className="text-xs font-medium text-muted">
+                Available for opportunities
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              {socials.map(({ icon: Icon, href, label }, i) => (
+                <motion.div
+                  key={label}
+                  custom={i}
+                  variants={socialVariants}
+                  initial="hidden"
+                  animate="visible"
+                >
+                  <Link
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className={`w-9 h-9 ${socialBtn}`}
+                  >
+                    <Icon size={15} />
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
           </div>
-        </div>
-      </aside>
+        </aside>
+      )}
 
       {/* ─── MOBILE TOP BAR ───────────────────────────────────────────── */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur border-b border-line">
+      {/* solid background: backdrop-blur on a fixed bar janks scrolling on phones */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-surface border-b border-line">
         <div className="flex items-center justify-between px-5 py-3">
           <Link href="#home" className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 overflow-hidden flex-shrink-0 rounded-full ring-1 ring-line">
@@ -287,7 +329,8 @@ export default function Sidebar() {
             <ThemeToggle />
             <motion.button
               onClick={() => setOpen(!open)}
-              aria-label="Open menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
               whileTap={shouldReduceMotion ? {} : { scale: 0.92 }}
               className={`w-9 h-9 flex-shrink-0 ${socialBtn}`}
             >
@@ -354,52 +397,37 @@ export default function Sidebar() {
             </div>
 
             {/* Links */}
-            <nav className="flex-1 px-5 pt-6 space-y-2 overflow-y-auto">
-              <LayoutGroup id="mobile-nav">
-                {links.map(({ label, href, icon: Icon }, i) => (
-                  <motion.div
-                    key={label}
-                    custom={i}
-                    variants={mobileLinkVariants}
-                    initial="hidden"
-                    animate="visible"
-                    className="relative"
+            <nav className="flex-1 px-5 pt-6 space-y-2 overflow-y-auto overscroll-contain">
+              {links.map(({ label, href, icon: Icon }, i) => (
+                <motion.div
+                  key={label}
+                  custom={i}
+                  variants={mobileLinkVariants}
+                  initial="hidden"
+                  animate="visible"
+                >
+                  <Link
+                    href={href}
+                    onClick={() => {
+                      setActive(label);
+                      setOpen(false);
+                    }}
+                    className={`flex items-center gap-4 rounded-xl px-5 py-3.5 text-lg font-medium ${
+                      active === label
+                        ? "bg-soft text-ink ring-1 ring-line"
+                        : "text-muted"
+                    }`}
                   >
-                    <Link
-                      href={href}
-                      onClick={() => {
-                        setActive(label);
-                        setOpen(false);
-                      }}
-                      className={`relative isolate flex items-center gap-4 rounded-xl px-5 py-3.5 text-lg font-medium ${
-                        active === label ? "text-ink" : "text-muted"
-                      }`}
-                    >
-                      {active === label && (
-                        <motion.span
-                          layoutId="mobile-active-pill"
-                          className="absolute inset-0 rounded-xl bg-soft ring-1 ring-line"
-                          style={{ zIndex: -1 }}
-                          transition={springTransition}
-                        />
-                      )}
-                      <Icon
-                        size={18}
-                        strokeWidth={2}
-                        className="relative z-10 flex-shrink-0"
-                      />
-                      <span className="relative z-10">{label}</span>
-                    </Link>
-                  </motion.div>
-                ))}
-              </LayoutGroup>
+                    <Icon size={18} strokeWidth={2} className="flex-shrink-0" />
+                    <span>{label}</span>
+                  </Link>
+                </motion.div>
+              ))}
             </nav>
 
             {/* Socials */}
             <div className="px-5 py-7 border-t border-line">
-              <p className="eyebrow mb-4">
-                Find me on
-              </p>
+              <p className="eyebrow mb-4">Find me on</p>
               <div className="flex items-center gap-4">
                 {socials.map(({ icon: Icon, href, label }, i) => (
                   <motion.div

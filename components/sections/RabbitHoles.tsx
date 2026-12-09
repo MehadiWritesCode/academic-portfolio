@@ -59,8 +59,9 @@ function useMedia(query: string) {
   );
 }
 
+// Mobile: 44px touch targets. md and up: original 36px.
 const iconBtn =
-  "grid h-9 w-9 place-items-center rounded-full text-ink outline-none transition-colors hover:bg-line focus-visible:ring-2 focus-visible:ring-ink/40";
+  "grid h-11 w-11 place-items-center rounded-full text-ink outline-none transition-colors hover:bg-line focus-visible:ring-2 focus-visible:ring-ink/40 md:h-9 md:w-9";
 
 /* ---------- Card ---------- */
 
@@ -78,14 +79,14 @@ function ProjectCard({
       rel="noopener noreferrer"
       tabIndex={interactive ? 0 : -1}
       aria-hidden={interactive ? undefined : true}
-      className="group card card-hover relative flex h-full flex-col overflow-hidden p-5 outline-none focus-visible:ring-2 focus-visible:ring-ink/40 sm:p-6"
+      className="group card card-hover relative flex h-full flex-col overflow-hidden p-6 outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
     >
       {/* Neutral icon tile (same as Education / Achievements) + chip.
           The project colour is the only accent: the badge dot. */}
       <div className="relative flex items-center justify-between gap-3">
         <span
           aria-hidden
-          className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-xl bg-soft font-display text-[20px] leading-none text-muted transition-colors group-hover:text-ink"
+          className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-xl bg-soft font-display text-[22px] leading-none text-muted transition-colors group-hover:text-ink md:h-11 md:w-11 md:text-[20px]"
         >
           {project.icon}
         </span>
@@ -105,15 +106,15 @@ function ProjectCard({
 
       {/* Title */}
       <div className="mt-6">
-        <h3 className="font-display text-[22px] font-semibold leading-tight tracking-tight text-ink">
+        <h3 className="font-display text-[24px] font-semibold leading-tight tracking-tight text-ink md:text-[22px]">
           {project.title}
         </h3>
-        <p className="mt-1.5 text-[13px] leading-snug text-faint">
+        <p className="mt-1.5 text-[14px] leading-snug text-faint md:text-[13px]">
           {project.subtitle}
         </p>
       </div>
 
-      <p className="mt-4 line-clamp-3 max-w-prose text-[14px] leading-[1.7] text-muted">
+      <p className="mt-4 line-clamp-4 max-w-prose text-[15px] leading-[1.7] text-muted md:line-clamp-3 md:text-[14px]">
         {project.description}
       </p>
 
@@ -122,7 +123,7 @@ function ProjectCard({
         {project.details.slice(0, 4).map((d) => (
           <div
             key={d.label}
-            className="flex items-baseline justify-between gap-4 border-t border-line py-2.5 text-[13px]"
+            className="flex items-baseline justify-between gap-4 border-t border-line py-3 text-[14px] md:py-2.5 md:text-[13px]"
           >
             <dt className="flex-shrink-0 text-faint">{d.label}</dt>
             <dd
@@ -136,9 +137,9 @@ function ProjectCard({
       </dl>
 
       {/* Footer action */}
-      <div className="flex items-center justify-between border-t border-line pt-4 text-[13px] font-semibold text-ink">
+      <div className="flex items-center justify-between border-t border-line pt-4 text-[14px] font-semibold text-ink md:text-[13px]">
         <span>Launch simulation</span>
-        <span className="grid h-8 w-8 place-items-center rounded-full border border-line transition-colors duration-200 group-hover:border-ink">
+        <span className="grid h-9 w-9 place-items-center rounded-full border border-line transition-colors duration-200 group-hover:border-ink md:h-8 md:w-8">
           <ArrowUpRight
             size={14}
             strokeWidth={2.25}
@@ -451,7 +452,7 @@ export default function RabbitHoles() {
                 {slides.map((project, pos) => (
                   <div
                     key={`${pos}-${project.id}`}
-                    className="min-w-0 shrink-0 basis-[86%] sm:basis-[92%] md:basis-[calc(50%-12px)]"
+                    className="min-w-0 shrink-0 basis-full sm:basis-[92%] md:basis-[calc(50%-12px)]"
                   >
                     <ProjectCard
                       project={project}

@@ -37,7 +37,15 @@
 
 import { memo, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowUp, ArrowUpRight, Check, Copy, Square, X } from "lucide-react";
+import {
+  ArrowUp,
+  ArrowUpRight,
+  Check,
+  Copy,
+  MessageCircle,
+  Square,
+  X,
+} from "lucide-react";
 import { CONTACT_EMAIL, GREETING, SUGGESTIONS } from "@/data/chat.data";
 
 type Msg = { role: "user" | "assistant"; content: string; error?: boolean };
@@ -553,14 +561,15 @@ export default function ChatWidget() {
         </div>
       </div>
 
-      {/* launcher: same look as the "Available for opportunities" badge.
+      {/* launcher: pill style matching the "Available for opportunities" badge.
+          Chat icon + green "online" dot + "AI" label so it reads as a chatbot.
           Hidden on mobile while the full-screen chat is open (it has its own close button). */}
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close chat" : "Ask the AI assistant"}
         aria-expanded={open}
-        className={`fixed bottom-4 right-4 z-40 inline-flex items-center gap-2.5 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink shadow-sm outline-none transition duration-150 hover:border-ink/25 hover:bg-soft active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ink/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:bottom-6 sm:right-6 ${
+        className={`fixed bottom-4 right-4 z-40 inline-flex items-center gap-2.5 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink shadow-md outline-none transition duration-150 hover:border-ink/25 hover:bg-soft hover:shadow-lg active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ink/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:bottom-6 sm:right-6 ${
           open ? "max-sm:hidden" : ""
         }`}
       >
@@ -571,8 +580,11 @@ export default function ChatWidget() {
           </>
         ) : (
           <>
-            <span className="h-2 w-2 rounded-full bg-ok" />
-            Ask Mehadi
+            <span className="relative flex-shrink-0">
+              <MessageCircle size={16} strokeWidth={2} className="text-ink" />
+              <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-surface bg-ok" />
+            </span>
+            Ask my AI
           </>
         )}
       </button>
