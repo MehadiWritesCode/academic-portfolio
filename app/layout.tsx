@@ -14,6 +14,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { inter, outfit } from "@/components/shared/fonts";
+import Cursor from "@/components/shared/Cursor";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://mehadi-hasan-cse.netlify.app"),
@@ -77,10 +78,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0e10" },
-  ],
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };
@@ -102,6 +100,7 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
+          <Cursor />
           {children}
         </ThemeProvider>
       </body>

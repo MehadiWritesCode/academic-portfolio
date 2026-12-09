@@ -356,7 +356,7 @@ export default function RabbitHoles() {
   const tx = -p * step + offset;
 
   return (
-    <section id="rabbit-holes" className="section section-soft">
+    <section className="section section-soft">
       {/* Autoplay progress: the active dot fills; the slide advances when it completes */}
       <style>{`@keyframes rh-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}`}</style>
 
@@ -546,7 +546,7 @@ export default function RabbitHoles() {
             <ArrowUpRight size={14} strokeWidth={2.25} />
           </Link>
           <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-sm text-faint">
-            <span className="chip gap-2 !text-ink">
+            <span className="chip gap-2 !bg-surface !text-ink">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-ok" />
               In Progress
             </span>

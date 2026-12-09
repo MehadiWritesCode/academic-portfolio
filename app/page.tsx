@@ -53,7 +53,8 @@ export default function Home() {
 
     sameAs: [
       "https://github.com/MehadiWritesCode",
-      "https://linkedin.com/in/MehadiWritesCode",
+      "https://www.linkedin.com/in/mehadi-hasan-4476b1392/",
+      "https://x.com/Mehadi_Hasan68",
     ],
   };
 

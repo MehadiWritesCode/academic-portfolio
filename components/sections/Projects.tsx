@@ -57,7 +57,8 @@ function ProjectCard({ p }: { p: Project }) {
 
           <div className="flex flex-shrink-0 items-center gap-2.5">
             {p.inProgress && (
-              <span className="chip !bg-amber-50 !border-amber-200 !text-amber-700 dark:!bg-amber-400/10 dark:!border-amber-400/30 dark:!text-amber-300">
+              <span className="chip gap-2 !text-ink">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-ok" />
                 In Progress
               </span>
             )}
@@ -184,7 +185,6 @@ export default function Projects() {
   return (
     // FIX: id for anchor links + min-h so the section never collapses on mobile
     <section
-      id="projects"
       ref={sectionRef}
       className="section min-h-[320px] scroll-mt-[61px] lg:scroll-mt-0"
     >
