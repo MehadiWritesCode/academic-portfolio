@@ -1,0 +1,227 @@
+/*
+ * Mehadi Hasan — Portfolio -  My personal portfolio
+ * Copyright (C) 2026 Md. Mehadi Hasan
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * Licensed under the GNU AGPL-3.0-only, with additional terms under
+ * Section 7 of the AGPL-3.0. See LICENSE and NOTICE for details.
+ *
+ * Original Author: Md. Mehadi Hasan
+ */
+
+export const PROJECTS = [
+  {
+    id: "cosmic-web",
+    status: "live" as const,
+    icon: "⬡",
+    title: "Cosmic Web",
+    subtitle: "Large Scale Structure — ΛCDM",
+    badge: "COSMOLOGY",
+    year: "2025",
+    color: "#1d4ed8",
+    tags: ["Three.js", "GLSL", "WebGL", "Cosmology"],
+    tech: "Three.js + Custom GLSL + N-body Approximation",
+    description:
+      "Interactive visualization of large-scale cosmic structure based on ΛCDM cosmology. Simulates galaxy cluster nodes with NFW dark matter halo profiles, Bézier-curved dark matter filaments with baryon streaming, cosmic voids, and baryonic sheet/wall particles. Quasars (AGN) rendered as high-mass nodes. FBM density field drives node placement via Zel'dovich approximation.",
+    details: [
+      { label: "Box Scale", value: "~500 Mpc/h" },
+      { label: "Redshift", value: "z = 0.0 (present day)" },
+      { label: "Ω_m", value: "0.315 (dark matter fraction)" },
+      { label: "Ω_Λ", value: "0.685 (dark energy fraction)" },
+      { label: "Hubble Const.", value: "H₀ = 67.4 km/s/Mpc" },
+      { label: "σ₈", value: "0.811 (matter power spectrum)" },
+      { label: "Void Fraction", value: "δ ≪ −0.8 (~80% of volume)" },
+      { label: "BAO Scale", value: "~150 Mpc (acoustic oscillation)" },
+    ],
+  },
+  {
+    id: "nebula",
+    status: "live" as const,
+    icon: "✦",
+    title: "Stellar Nursery Nebula",
+    subtitle: "Radiative MHD · Photoionisation · Shock Physics",
+    badge: "NEBULA PHYSICS",
+    year: "2025",
+    color: "#9333ea",
+    tags: ["Three.js", "GLSL", "WebGL", "Astrophysics"],
+    tech: "Three.js + Custom GLSL + UnrealBloom",
+    description:
+      "Interactive 3D stellar nursery simulating radiative MHD and photoionisation physics. Renders five distinct layers: H-α ionised hydrogen gas (Strömgren sphere), [OIII] doubly-ionised oxygen emission, curl-noise advected dust extinction lanes, protostellar cores with YSO bipolar jets, and Rayleigh-Taylor shock fronts. Uses FBM noise and curl-noise for realistic filamentary dust morphology.",
+    details: [
+      { label: "Distance", value: "~1.34 kpc" },
+      { label: "T_ion", value: "8,000 K (ionised zone)" },
+      { label: "n_e", value: "~100 cm⁻³ (electron density)" },
+      { label: "B_field", value: "~30 μG (magnetic field)" },
+      { label: "Turbulence", value: "σ_v ≈ 4 km/s (Alfvén waves)" },
+      { label: "Age", value: "~3 Myr" },
+      { label: "Emission Lines", value: "H-α 656 nm, [OIII] 495/500 nm" },
+      { label: "Shock Type", value: "Rankine-Hugoniot, Mach 5–40" },
+    ],
+  },
+  {
+    id: "solar-system",
+    status: "live" as const,
+    icon: "⊙",
+    title: "Solar System",
+    subtitle: "Deep Space Explorer",
+    badge: "ORBITAL MECHANICS",
+    year: "2024",
+    color: "#0ea5e9",
+    tags: ["Three.js", "Kepler", "J2000", "Astronomy"],
+    tech: "Three.js + Kepler Orbital Mechanics",
+    description:
+      "Accurate J2000.0 orbital elements for all 8 planets + dwarf planets. Full Kepler equation solver (Newton-Raphson), logarithmic scale display, asteroid belt with Kirkwood gaps, Kuiper Belt, and Oort Cloud.",
+    details: [
+      { label: "Epoch", value: "J2000.0 Heliocentric" },
+      { label: "Solver", value: "Newton-Raphson Kepler (60 iter)" },
+      { label: "Bodies", value: "8 planets + 5 dwarfs + 3 comets" },
+      { label: "Scale", value: "Logarithmic (log₁₀)" },
+      { label: "Sim Speed", value: "1 day/s → 10 yr/s" },
+    ],
+  },
+  {
+    id: "milky-way",
+    status: "live" as const,
+    icon: "⊛",
+    title: "Milky Way",
+    subtitle: "Visual Galaxy Explorer",
+    badge: "GALACTIC STRUCTURE",
+    year: "2025",
+    color: "#2563eb",
+    tags: ["Three.js", "GLSL", "WebGL", "Astrophysics"],
+    tech: "Three.js + Custom GLSL + UnrealBloom",
+    description:
+      "Interactive 3D model of the Milky Way (SBbc barred spiral) with 130,000+ differentially rotating stars. Features realistic O/B/A/F/G/K/M spectral color grading, HII regions, planetary nebulae, globular clusters, Sgr A* accretion disk, relativistic jets, dark matter halo, Solar System 'You Are Here' marker, named spiral arm labels, and Wikipedia-linked hover cards for 30+ objects.",
+    details: [
+      { label: "Type", value: "SBbc Barred Spiral" },
+      { label: "Center", value: "Sgr A* — 4.154×10⁶ M☉" },
+      { label: "Diameter", value: "~100,000 ly (~30.7 kpc)" },
+      { label: "Bar Length", value: "~27,000 ly (44° to Sun–center)" },
+      { label: "Sun Distance", value: "~26,000 ly — Orion Spur" },
+      { label: "Rotation", value: "v_c ≈ 220 km/s (flat curve)" },
+      { label: "Stars", value: "~200–400 billion" },
+      { label: "Dark Matter", value: "~85% of total mass, R > 80 kly" },
+    ],
+  },
+  {
+    id: "supernova",
+    status: "live" as const,
+    icon: "✸",
+    title: "Type II Supernova",
+    subtitle: "Core Collapse & Stellar Death",
+    badge: "STELLAR DEATH",
+    year: "2025",
+    color: "#ea580c",
+    tags: ["Three.js", "GLSL", "WebGL", "Astrophysics"],
+    tech: "Three.js + Custom GLSL + Animated Sequence",
+    description:
+      "Animated 6-phase simulation of a Type II core-collapse supernova. Progresses through pre-collapse stellar onion layers, iron core photodisintegration, neutrino burst (10⁵³ erg), SASI shockwave propagation, heavy-element ejecta nucleosynthesis, and final neutron star remnant formation with relativistic jets. Auto-loops with flash transitions between phases.",
+    details: [
+      { label: "Progenitor Mass", value: "~20 M☉" },
+      { label: "Core Collapse", value: "~0.25 s (ρ ~ 10¹⁴ g/cm³)" },
+      { label: "Shock Velocity", value: "~15,000 km/s" },
+      { label: "Peak Luminosity", value: "~10⁴³ erg/s" },
+      { label: "Neutrino Energy", value: "~3×10⁵³ erg (99% of total)" },
+      { label: "Nucleosynthesis", value: "r-process — Au, Pt, U, Sr" },
+      { label: "Remnant", value: "Neutron star ~1.4 M☉" },
+      { label: "Phases", value: "6 (collapse → remnant formation)" },
+    ],
+  },
+  {
+    id: "neutron-star",
+    status: "live" as const,
+    icon: "✶",
+    title: "Neutron Star",
+    subtitle: "PSR B0531+21 — Crab Pulsar",
+    badge: "STELLAR REMNANT",
+    year: "2025",
+    color: "#0891b2",
+    tags: ["Three.js", "GLSL", "WebGL", "Astrophysics"],
+    tech: "Three.js r128 + Custom GLSL Shaders",
+    description:
+      "High-fidelity 3D model of the Crab Pulsar (PSR B0531+21) — a neutron star born in the supernova of 1054 AD. Features a surface shader with polar hotspots and fbm noise, dipole magnetic field lines, relativistic jets, accretion disk, atmospheric rim glow, and an interactive size comparison panel showing the neutron star versus the Sun to scale.",
+    details: [
+      { label: "Mass", value: "1.4 M☉" },
+      { label: "Radius", value: "~11 km" },
+      { label: "Spin Rate", value: "30 Hz (33 ms period)" },
+      { label: "Magnetic Field", value: "~10¹² Gauss" },
+      { label: "Surface Temp", value: "~10⁶ K (X-ray)" },
+      { label: "Density", value: "~10¹⁷ kg/m³ (nuclear)" },
+      { label: "SN Date", value: "1054 AD (recorded)" },
+      { label: "Distance", value: "6,500 ly (2 kpc)" },
+    ],
+  },
+  {
+    id: "kerr-black-hole",
+    status: "live" as const,
+    icon: "◎",
+    title: "Kerr Black Hole",
+    subtitle: "General Relativistic Visualization",
+    badge: "GR PHYSICS",
+    year: "2024",
+    color: "#7c3aed",
+    tags: ["Three.js", "GLSL", "WebGL", "Astrophysics"],
+    tech: "Three.js + Custom GLSL Shaders",
+    description:
+      "Near-extremal Kerr metric (a=0.998M) rendered with Boyer-Lindquist coordinates. Features Novikov-Thorne accretion disk, Blandford-Znajek relativistic jets, photon spheres (n=0,1,2), and ergosphere frame dragging.",
+    details: [
+      { label: "Spin Parameter", value: "a = 0.998 M (near-extremal)" },
+      { label: "ISCO Radius", value: "r ≈ 1.237 Rs" },
+      { label: "Ergosphere", value: "r_erg = 2M (equatorial)" },
+      { label: "Jet Power", value: "∝ a² / (1 + √(1−a²))²" },
+      { label: "Coordinates", value: "Boyer-Lindquist" },
+    ],
+  },
+  {
+    id: "galaxy-collision",
+    status: "live" as const,
+    icon: "✺",
+    title: "Galaxy Collision",
+    subtitle: "Toomre Interaction · Tidal Dynamics · Galactic Merger",
+    badge: "GALACTIC DYNAMICS",
+    year: "2026",
+    color: "#4f46e5",
+    tags: ["Three.js", "WebGL", "Astrophysics", "N-body"],
+    tech: "Three.js + Restricted N-body + UnrealBloom",
+    description:
+      "Interactive simulation of a Milky Way–Andromeda style galaxy collision using a Toomre restricted three-body approximation. Demonstrates gravitational tidal interactions, tidal bridges and tails, dark matter halo overlap, starburst triggering from gas-cloud compression, and the gradual merger of two spiral galaxies into a single elliptical remnant over billions of years. Individual stellar collisions are effectively absent due to enormous interstellar distances.",
+    details: [
+      { label: "Model", value: "Toomre Restricted 3-body Approximation" },
+      { label: "Galaxies", value: "Milky Way analogue + Andromeda analogue" },
+      { label: "Particles", value: "~10,000 stellar test particles" },
+      { label: "Mass Ratio", value: "1 : 1 major merger" },
+      { label: "Relative Velocity", value: "~110 km/s encounter" },
+      { label: "Dark Matter", value: "Extended NFW halo interaction" },
+      { label: "Star Formation", value: "Tidal-triggered starburst regions" },
+      { label: "Final State", value: "Elliptical remnant — 'Milkomeda'" },
+    ],
+  },
+  {
+    id: "wormhole",
+    status: "live" as const,
+    icon: "⊗",
+    title: "Wormhole",
+    subtitle: "Einstein-Rosen Bridge · Morris-Thorne Metric",
+    badge: "SPACETIME PHYSICS",
+    year: "2025",
+    color: "#7c3aed",
+    tags: ["Three.js", "GLSL", "WebGL", "General Relativity"],
+    tech: "Three.js + Custom GLSL + UnrealBloom + Web Audio API",
+    description:
+      "Interactive 3D visualization of a traversable Morris-Thorne wormhole — an Einstein-Rosen bridge stabilized by exotic matter with negative energy density (NEC violation). Features a custom embedding-diagram surface shader with iridescent exotic matter sheen, infalling photon spirals with gravitational blueshift, Hawking radiation particle emission, tidal force vector animation, and a curved spacetime grid. Includes 5 color themes, real-time traversal camera animation, and a procedural Web Audio ambient soundscape (40 Hz drone, sawtooth throat hum, white-noise particle shimmer).",
+    details: [
+      { label: "Metric", value: "Morris-Thorne ds²=−dt²+dl²+(r₀²+l²)dΩ²" },
+      { label: "Throat Radius", value: "r₀ = 2.4 AU (traversable)" },
+      { label: "Exotic Matter", value: "ρ < 0 — NEC violated (Casimir-type)" },
+      { label: "Traversal Time", value: "~seconds (local frame)" },
+      { label: "Tidal Stress", value: "~10⁶ N/m² (F ∝ r₀⁻²)" },
+      { label: "Curvature", value: "K ∝ 1/r₀² (throat region)" },
+      { label: "Photon Path", value: "Geodesic spiral — blueshift at throat" },
+      { label: "Exit Region", value: "Parallel sheet — CTC possible" },
+    ],
+  },
+] as const;
+
+// TypeScript type
+export type Project = (typeof PROJECTS)[number];
