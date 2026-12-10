@@ -77,8 +77,7 @@ export const projects: Project[] = [
       "image-verification",
       "Chatbot",
     ],
-    github:
-      "https://github.com/MehadiWritesCode/Citizen-Govt-Connection-Platform",
+    github: "https://github.com/MehadiWritesCode/CGCP",
     private: false,
     live: "https://cgcp-bd.vercel.app",
     featured: true,
