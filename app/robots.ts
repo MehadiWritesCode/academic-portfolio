@@ -12,7 +12,7 @@
 
 import type { MetadataRoute } from "next";
 
-const SITE = "https://mehadi-hasan-cse.netlify.app";
+const SITE = "https://mehadi-hasan.vercel.app";
 
 export default function robots(): MetadataRoute.Robots {
   return {

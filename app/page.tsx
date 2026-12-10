@@ -31,7 +31,7 @@ export default function Home() {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Mehadi Hasan",
-    url: "https://mehadi-hasan-cse.netlify.app",
+    url: "https://mehadi-hasan.vercel.app",
     jobTitle: "Full Stack Developer",
     description: "CSE Student & Full Stack Developer from Bangladesh",
     knowsAbout: [
@@ -69,10 +69,7 @@ export default function Home() {
 
       <Sidebar />
 
-      <Hero
-        projectCount={projects.length}
-        simulationCount={PROJECTS.length}
-      />
+      <Hero projectCount={projects.length} simulationCount={PROJECTS.length} />
 
       <SectionWrapper id="about">
         <About />

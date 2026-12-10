@@ -20,7 +20,7 @@ import MotionProvider from "@/components/shared/MotionProvider";
 import ChatLoader from "../components/shared/ChatLoader";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://mehadi-hasan-cse.netlify.app"),
+  metadataBase: new URL("https://mehadi-hasan.vercel.app"),
   title: {
     default: "Mehadi Hasan | Full Stack Developer",
     template: "%s | Mehadi Hasan",
@@ -37,13 +37,13 @@ export const metadata: Metadata = {
     "Web Developer Bangladesh",
   ],
   authors: [
-    { name: "Mehadi Hasan", url: "https://mehadi-hasan-cse.netlify.app" },
+    { name: "Mehadi Hasan", url: "https://mehadi-hasan.verccel.app" },
   ],
   creator: "Mehadi Hasan",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://mehadi-hasan-cse.netlify.app",
+    url: "https://mehadi-hasan.verccel.app",
     title: "Mehadi Hasan | Full Stack Developer",
     description: "CSE Student & Full Stack Developer from Bangladesh.",
     siteName: "Mehadi Hasan Portfolio",
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     description: "CSE Student & Full Stack Developer from Bangladesh.",
   },
   robots: { index: true, follow: true },
-  alternates: { canonical: "https://mehadi-hasan-cse.netlify.app" },
+  alternates: { canonical: "https://mehadi-hasan.verccel.app" },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
