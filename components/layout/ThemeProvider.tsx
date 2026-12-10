@@ -12,9 +12,28 @@
  * Original Author: Md. Mehadi Hasan
  */
 
-import { ThemeProvider as NextThemesProvider } from "next-themes";
+import { useEffect } from "react";
+import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 import type { ThemeProviderProps } from "next-themes";
 
+// Colour of the phone's address bar. Follows the site's own light/dark toggle
+// (not the OS setting, because the site starts in light mode regardless).
+const BAR = { light: "#ffffff", dark: "#0d0e10" } as const;
+
+function ThemeColorSync() {
+  const { resolvedTheme } = useTheme();
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", BAR[resolvedTheme === "dark" ? "dark" : "light"]);
+  }, [resolvedTheme]);
+  return null;
+}
+
 export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
+  return (
+    <NextThemesProvider {...props}>
+      <ThemeColorSync />
+      {children}
+    </NextThemesProvider>
+  );
 }

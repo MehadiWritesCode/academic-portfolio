@@ -16,8 +16,6 @@ import { useEffect, useRef } from "react";
 import { ArrowUpRight, Download, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { PROJECTS } from "@/data/project.data.viz";
-import { projects } from "@/data/project.data";
 
 const roles = [
   "Full Stack Developer",
@@ -26,13 +24,18 @@ const roles = [
   "Open Source Builder",
 ];
 
-const stats = [
-  { n: "2+", label: "Years exp." },
-  { n: String(projects.length), label: "Projects" },
-  { n: String(PROJECTS.length), label: "Simulations" },
-];
-
-export default function Hero() {
+export default function Hero({
+  projectCount,
+  simulationCount,
+}: {
+  projectCount: number;
+  simulationCount: number;
+}) {
+  const stats = [
+    { n: "2+", label: "Years exp." },
+    { n: String(projectCount), label: "Projects" },
+    { n: String(simulationCount), label: "Simulations" },
+  ];
   const roleRef = useRef<HTMLSpanElement>(null);
 
   // Typewriter for the role line (writes straight to the DOM, no re-render)
@@ -115,14 +118,15 @@ export default function Hero() {
                 View Projects
                 <ArrowUpRight size={16} strokeWidth={2.25} />
               </Link>
-              <Link
+              {/* plain <a>: a PDF is not a Next route, so no prefetch */}
+              <a
                 href="/resume.pdf"
                 download="Mehadi-Hasan-CV.pdf"
                 className="btn-ghost"
               >
                 <Download size={16} strokeWidth={2.25} />
                 Download CV
-              </Link>
+              </a>
             </div>
 
             <dl className="mt-12 inline-flex divide-x divide-line opacity-0 animate-fadeUp delay-6">

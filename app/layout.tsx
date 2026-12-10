@@ -15,6 +15,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { inter, outfit } from "@/components/shared/fonts";
 import Cursor from "@/components/shared/Cursor";
+import MotionProvider from "@/components/shared/MotionProvider";
 
 import ChatLoader from "../components/shared/ChatLoader";
 
@@ -46,20 +47,11 @@ export const metadata: Metadata = {
     title: "Mehadi Hasan | Full Stack Developer",
     description: "CSE Student & Full Stack Developer from Bangladesh.",
     siteName: "Mehadi Hasan Portfolio",
-    images: [
-      {
-        url: "/my_image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Mehadi Hasan Portfolio",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Mehadi Hasan | Full Stack Developer",
     description: "CSE Student & Full Stack Developer from Bangladesh.",
-    images: ["/my_image.jpg"],
   },
   robots: { index: true, follow: true },
   alternates: { canonical: "https://mehadi-hasan-cse.netlify.app" },
@@ -104,7 +96,7 @@ export default function RootLayout({
         >
           <Cursor />
           <ChatLoader />
-          {children}
+          <MotionProvider>{children}</MotionProvider>
         </ThemeProvider>
       </body>
     </html>

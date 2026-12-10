@@ -111,6 +111,10 @@ GROQ_API_KEY=
 
 # Optional. Defaults to openai/gpt-oss-20b
 GROQ_MODEL=openai/gpt-oss-20b
+
+# optional: shared rate limit (free Upstash Redis database, REST API)
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
 ```
 
 Without `GROQ_API_KEY` the site still works; the assistant just replies that chat is not set up.
@@ -130,7 +134,7 @@ The "Ask AI" button opens a small chat that answers questions about me. It is de
 
 Only put things in `chat.data.ts` that you are happy for any visitor to read. Never add phone numbers, home addresses, IDs, keys or passwords.
 
-> The rate limit is kept in memory, so on serverless hosting each instance counts separately. It stops casual spam but is not a hard limit. Use a shared store such as Upstash Redis if you need one.
+> Without the two `UPSTASH_REDIS_REST_*` variables the rate limit is kept in memory, so on serverless hosting each instance counts separately (it only stops casual spam). Add them (free Upstash Redis database) and the limit is shared across all instances.
 
 ---
 

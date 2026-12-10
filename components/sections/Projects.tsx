@@ -13,7 +13,7 @@
  */
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 
 import { type Tab, TABS, projects } from "../../data/project.data";
@@ -21,16 +21,26 @@ import { GithubIcon } from "../../utils/project.utils";
 import SectionHeader from "@/ui/SectionHeader";
 import RepoLink from "../project/RepoLink";
 
-// Small round icon button (GitHub / live link)
-const iconBtn = "icon-btn w-8 h-8";
+// Small round icon button (GitHub / live link). `relative z-10` keeps it
+// clickable above the card's stretched case-study link.
+const iconBtn = "icon-btn relative z-10 h-8 w-8";
 
-// Cards stay even in height: show the first few tags, summarise the rest
-const MAX_TAGS = 6;
+// Fewer chips = calmer card. The rest are summarised as "+N".
+const MAX_TAGS = 4;
 
 // Show this many projects first; the rest open with "Show all"
 const INITIAL_COUNT = 6;
 
 type Project = (typeof projects)[number];
+
+// Lower priority number first (1, 2, 3...). No priority -> very bottom.
+const rank = (p: Project) => p.priority ?? Number.MAX_SAFE_INTEGER;
+
+// Sorting never changes, so do it once at module load, not on every render.
+const sorted = [...projects].sort((a, b) => {
+  if (rank(a) !== rank(b)) return rank(a) < rank(b) ? -1 : 1;
+  return Number(b.featured) - Number(a.featured);
+});
 
 /* ---------- Card ---------- */
 
@@ -44,27 +54,24 @@ function ProjectCard({ p }: { p: Project }) {
     .join(", ");
 
   return (
-    <div className="card flex flex-col">
+    // Only the border colour changes on hover: no lift, no shadow, no
+    // movement, so nothing pulls the eye while scrolling or reading.
+    <article className="card group relative flex flex-col !border-ink/15 transition-colors duration-200 hover:!border-ink/30">
       <div className="flex flex-1 flex-col p-6 sm:p-7">
-        {/* Top row */}
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <span
-            aria-hidden
-            className="font-display text-sm font-semibold tabular-nums text-faint"
-          >
-            {p.num}
-          </span>
-
-          <div className="flex flex-shrink-0 items-center gap-2.5">
-            {p.inProgress && (
+        {/* Top row: status on the left, links on the right */}
+        <div className="mb-5 flex min-h-8 items-center justify-between gap-3">
+          <div>
+            {p.inProgress ? (
               <span className="chip gap-2 !text-ink">
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-ok" />
                 In Progress
               </span>
-            )}
-            {p.featured && !p.inProgress && (
+            ) : p.featured ? (
               <span className="chip !border-ink/25 !text-ink">Featured</span>
-            )}
+            ) : null}
+          </div>
+
+          <div className="flex flex-shrink-0 items-center gap-2">
             <RepoLink
               href={p.github}
               isPrivate={p.private}
@@ -88,15 +95,26 @@ function ProjectCard({ p }: { p: Project }) {
           </div>
         </div>
 
-        {/* Title + description */}
-        <h3 className="mb-3 font-display text-[22px] font-semibold leading-tight tracking-tight text-ink">
-          {p.title}
+        {/* Title (the whole card is clickable through this link) */}
+        <h3 className="mb-2.5 font-display text-[21px] font-semibold leading-tight tracking-tight text-ink">
+          {p.slug ? (
+            <Link
+              href={`/projects/${p.slug}`}
+              className="outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-ink/40"
+            >
+              {p.title}
+            </Link>
+          ) : (
+            p.title
+          )}
         </h3>
-        <p className="max-w-prose text-[14px] leading-[1.7] text-muted">
+
+        {/* Three lines max, so every card has the same rhythm */}
+        <p className="line-clamp-3 max-w-prose text-[14px] leading-[1.7] text-muted">
           {p.description}
         </p>
 
-        {/* Tags + footer — pinned to the bottom so every card lines up */}
+        {/* Tags + footer pinned to the bottom so cards line up */}
         <div className="mt-auto pt-6">
           <div className="flex flex-wrap gap-2">
             {shownTags.map((tag) => (
@@ -111,24 +129,24 @@ function ProjectCard({ p }: { p: Project }) {
             )}
           </div>
 
-          <div className="mt-6 flex min-h-[44px] items-center justify-between gap-4 border-t border-line pt-4">
+          <div className="mt-5 flex min-h-[44px] items-center justify-between gap-4 border-t border-ink/10 pt-4">
             <span className="truncate text-xs text-faint">{categories}</span>
 
             {p.slug && (
-              <Link
-                href={`/projects/${p.slug}`}
-                className="inline-flex flex-shrink-0 items-center gap-2.5 rounded-full text-[13px] font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/40 [&:hover>span]:border-ink"
+              <span
+                aria-hidden
+                className="inline-flex flex-shrink-0 items-center gap-2.5 text-[13px] font-semibold text-ink"
               >
                 Case study
-                <span className="grid h-7 w-7 place-items-center rounded-full border border-line transition-colors duration-200">
+                <span className="grid h-7 w-7 place-items-center rounded-full border border-line transition-colors duration-200 group-hover:border-ink">
                   <ArrowUpRight size={13} strokeWidth={2.25} />
                 </span>
-              </Link>
+              </span>
             )}
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -140,12 +158,14 @@ export default function Projects() {
   const sectionRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  // FIX: scroll ONLY the tab strip horizontally.
-  // scrollIntoView() can also scroll the whole page on mobile browsers,
-  // which pushed the Projects section out of view (looked "blank").
+  // The tab pill updates instantly; the grid follows a moment later, so
+  // switching tabs never feels stuck even on a slow phone.
+  const deferredTab = useDeferredValue(activeTab);
+
+  // Scroll ONLY the tab strip horizontally (scrollIntoView can move the page)
   const selectTab = (key: Tab) => {
     setActiveTab(key);
-    setExpanded(false); // every tab starts with its first few projects
+    setExpanded(false);
     const btn = tabRefs.current[key];
     const box = btn?.parentElement;
     if (btn && box) {
@@ -156,34 +176,35 @@ export default function Projects() {
     }
   };
 
-  const countFor = (tab: Tab) =>
-    tab === "all"
-      ? projects.length
-      : projects.filter((p) => p.cats.includes(tab)).length;
+  const counts = useMemo(() => {
+    const out: Record<string, number> = { all: projects.length };
+    for (const { key } of TABS) {
+      if (key !== "all") {
+        out[key] = projects.filter((p) => p.cats.includes(key)).length;
+      }
+    }
+    return out;
+  }, []);
 
-  // Lower priority number first (1, 2, 3...). No priority -> very bottom.
-  const rank = (p: Project) => p.priority ?? Number.MAX_SAFE_INTEGER;
-
-  const filtered = projects
-    .filter((p) => activeTab === "all" || p.cats.includes(activeTab))
-    .sort((a, b) => {
-      if (rank(a) !== rank(b)) return rank(a) < rank(b) ? -1 : 1;
-      // Same priority (or both none): featured first, then original order
-      return Number(b.featured) - Number(a.featured);
-    });
+  const filtered = useMemo(
+    () =>
+      deferredTab === "all"
+        ? sorted
+        : sorted.filter((p) => p.cats.includes(deferredTab)),
+    [deferredTab],
+  );
 
   const visible = expanded ? filtered : filtered.slice(0, INITIAL_COUNT);
   const hiddenCount = filtered.length - visible.length;
   const canCollapse = expanded && filtered.length > INITIAL_COUNT;
 
-  // After collapsing, bring the section top back into view so nobody is stranded
+  // After collapsing, bring the section top back into view
   const collapse = () => {
     setExpanded(false);
     sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
-    // FIX: id for anchor links + min-h so the section never collapses on mobile
     <section
       ref={sectionRef}
       className="section min-h-[320px] scroll-mt-[61px] lg:scroll-mt-0"
@@ -207,7 +228,7 @@ export default function Projects() {
           className="mb-10"
         />
 
-        {/* Tabs (snap removed: it fought with the manual scrollTo on mobile) */}
+        {/* Tabs */}
         <div
           role="tablist"
           aria-label="Project categories"
@@ -225,61 +246,63 @@ export default function Projects() {
               onClick={() => selectTab(tab.key)}
               className={`flex-shrink-0 rounded-full border px-4 py-2 text-[13px] font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ink/40 ${
                 activeTab === tab.key
-                  ? "bg-ink text-surface border-ink"
-                  : "bg-surface text-muted border-line hover:text-ink hover:border-ink/25"
+                  ? "border-ink bg-ink text-surface"
+                  : "border-ink/15 bg-surface text-muted hover:border-ink/30 hover:text-ink"
               }`}
             >
               {tab.label}
-              <span className="ml-1.5 opacity-60">{countFor(tab.key)}</span>
+              <span className="ml-1.5 opacity-60">{counts[tab.key]}</span>
             </button>
           ))}
-          {/* Spacer so the last tab never gets clipped at the right edge */}
+          {/* Spacer so the last tab never gets clipped */}
           <div className="w-4 flex-shrink-0" aria-hidden="true" />
         </div>
 
         {/* Grid */}
-        {filtered.length === 0 ? (
-          <div className="card py-14 text-center">
-            <p className="text-sm font-medium text-ink">No projects found</p>
-            <p className="mt-1 text-sm text-faint">Try another tab.</p>
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
-              {visible.map((p) => (
-                <ProjectCard key={p.num} p={p} />
-              ))}
+        <div role="tabpanel" aria-label={`${deferredTab} projects`}>
+          {filtered.length === 0 ? (
+            <div className="card py-14 text-center">
+              <p className="text-sm font-medium text-ink">No projects found</p>
+              <p className="mt-1 text-sm text-faint">Try another tab.</p>
             </div>
-
-            {(hiddenCount > 0 || canCollapse) && (
-              <div className="mt-10 flex justify-center">
-                {hiddenCount > 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => setExpanded(true)}
-                    className="btn-ghost !px-5 !py-2.5"
-                  >
-                    Show all {filtered.length} projects
-                    <ChevronDown size={14} strokeWidth={2.25} />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={collapse}
-                    className="btn-ghost !px-5 !py-2.5"
-                  >
-                    Show less
-                    <ChevronDown
-                      size={14}
-                      strokeWidth={2.25}
-                      className="rotate-180"
-                    />
-                  </button>
-                )}
+          ) : (
+            <>
+              <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
+                {visible.map((p) => (
+                  <ProjectCard key={p.num} p={p} />
+                ))}
               </div>
-            )}
-          </>
-        )}
+
+              {(hiddenCount > 0 || canCollapse) && (
+                <div className="mt-10 flex justify-center">
+                  {hiddenCount > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setExpanded(true)}
+                      className="btn-ghost !px-5 !py-2.5"
+                    >
+                      Show all {filtered.length} projects
+                      <ChevronDown size={14} strokeWidth={2.25} />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={collapse}
+                      className="btn-ghost !px-5 !py-2.5"
+                    >
+                      Show less
+                      <ChevronDown
+                        size={14}
+                        strokeWidth={2.25}
+                        className="rotate-180"
+                      />
+                    </button>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </section>
   );

@@ -14,7 +14,7 @@
 
 import { useState, useRef } from "react";
 import {
-  motion,
+  m,
   AnimatePresence,
   MotionConfig,
   type Variants,
@@ -391,7 +391,7 @@ export default function Skills() {
           <div style={{ overflowAnchor: "none" }}>
             <AnimatePresence mode="wait">
               {active !== "Languages" ? (
-                <motion.div
+                <m.div
                   key={active}
                   variants={panelVariants}
                   initial="hidden"
@@ -417,9 +417,9 @@ export default function Skills() {
                       </ul>
                     ))}
                   </div>
-                </motion.div>
+                </m.div>
               ) : (
-                <motion.div
+                <m.div
                   key="Languages"
                   variants={containerVariants}
                   initial="hidden"
@@ -428,7 +428,7 @@ export default function Skills() {
                   className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3 mb-14"
                 >
                   {languages.map((lang) => (
-                    <motion.div
+                    <m.div
                       key={lang.name}
                       variants={cardVariants}
                       whileHover={{ x: -2, y: -2 }}
@@ -440,9 +440,9 @@ export default function Skills() {
                         {lang.name}
                       </span>
                       <span className="text-[11px] text-faint">{lang.tag}</span>
-                    </motion.div>
+                    </m.div>
                   ))}
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>

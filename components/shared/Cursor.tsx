@@ -79,15 +79,9 @@ export default function Cursor() {
     let overText = false;
     let overClickable = false;
     let pressed = false;
-
-    /* Native cursor hide: idle time e korbo, first mouse move er shomoy na.
-       Dot/ring `seen` hobar age porjonto invisible, tai gap thake na
-       (native cursor tokhon o hide hoy nai ba idle e hoye geche). */
-    const addCursorClass = () => root.classList.add("has-cursor");
-    const hasIdle = "requestIdleCallback" in window;
-    const idle = hasIdle
-      ? window.requestIdleCallback(addCursorClass, { timeout: 500 })
-      : window.setTimeout(addCursorClass, 200);
+    // After the pointer was away (left the window / tab hidden / window blurred)
+    // the ring must jump to the pointer instead of gliding from its old spot.
+    let snap = false;
 
     const paint = () => {
       const show = seen && inWindow && !overText;
@@ -124,8 +118,16 @@ export default function Cursor() {
 
       if (!seen) {
         seen = true;
+        snap = true;
+        // Hide the native cursor in the same frame the custom one appears.
+        // (No idle callback: on a busy page it fired late, so both cursors
+        // were visible for a moment after a reload.)
+        root.classList.add("has-cursor");
+      }
+      if (snap) {
         rx = x; // ring starts under the dot, no fly-in
         ry = y;
+        snap = false;
       }
       inWindow = true;
 
@@ -149,23 +151,30 @@ export default function Cursor() {
     const onLeave = () => {
       inWindow = false;
       pressed = false;
+      snap = true;
       paint();
+    };
+    const onBlur = () => {
+      snap = true;
+      onUp();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") snap = true;
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
-    window.addEventListener("blur", onUp);
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onVisibility);
     root.addEventListener("mouseleave", onLeave);
 
     return () => {
-      if (hasIdle) window.cancelIdleCallback(idle as number);
-      else clearTimeout(idle as number);
-
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("blur", onUp);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onVisibility);
       root.removeEventListener("mouseleave", onLeave);
       cancelAnimationFrame(raf);
       root.classList.remove("has-cursor");

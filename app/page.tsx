@@ -23,6 +23,8 @@ import SectionWrapper from "@/ui/SectionWrapper";
 import RabbitHoles from "@/components/sections/RabbitHoles";
 import Education from "@/components/sections/Education";
 import Achievements from "@/components/sections/Achievements";
+import { projects } from "@/data/project.data";
+import { PROJECTS } from "@/data/project.data.viz";
 
 export default function Home() {
   const jsonLd = {
@@ -67,7 +69,10 @@ export default function Home() {
 
       <Sidebar />
 
-      <Hero />
+      <Hero
+        projectCount={projects.length}
+        simulationCount={PROJECTS.length}
+      />
 
       <SectionWrapper id="about">
         <About />

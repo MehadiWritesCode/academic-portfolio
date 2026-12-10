@@ -38,7 +38,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import {
-  motion,
+  m,
   AnimatePresence,
   useReducedMotion,
   LayoutGroup,
@@ -131,23 +131,27 @@ const socialVariants: Variants = {
 };
 
 // ─── Shared classes ───────────────────────────────────────────────────
-const socialBtn = "icon-btn";
+// Same focus ring as the carousel controls in RabbitHoles.tsx.
+const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-ink/40";
+const socialBtn = `icon-btn ${focusRing}`;
 
 // ─── Helpers ──────────────────────────────────────────────────────────
 
 // true on >= lg. The server snapshot is `true`, so the desktop sidebar is part
 // of the SSR output (no flash on desktop); on phones it is dropped right after
 // hydration so none of its motion work runs there.
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
+function subscribeDesktop(cb: () => void) {
+  const mq = window.matchMedia(DESKTOP_QUERY);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+const getDesktop = () => window.matchMedia(DESKTOP_QUERY).matches;
+const getDesktopServer = () => true;
+
 function useIsDesktop() {
-  return useSyncExternalStore(
-    (cb) => {
-      const mq = window.matchMedia("(min-width: 1024px)");
-      mq.addEventListener("change", cb);
-      return () => mq.removeEventListener("change", cb);
-    },
-    () => window.matchMedia("(min-width: 1024px)").matches,
-    () => true,
-  );
+  return useSyncExternalStore(subscribeDesktop, getDesktop, getDesktopServer);
 }
 
 // ─── Component ────────────────────────────────────────────────────────
@@ -219,7 +223,10 @@ export default function Sidebar() {
         <aside className="hidden lg:flex fixed left-0 top-0 h-screen w-[240px] flex-col bg-surface border-r border-line z-50">
           {/* Logo */}
           <div className="px-5 pt-7 pb-6 border-b border-line flex items-center justify-between gap-2">
-            <Link href="#home" className="flex items-center gap-3 min-w-0">
+            <Link
+              href="#home"
+              className={`flex items-center gap-3 min-w-0 rounded-md ${focusRing}`}
+            >
               <div className="w-9 h-9 overflow-hidden flex-shrink-0 rounded-full ring-1 ring-line">
                 <Image
                   src="/my_image.jpg"
@@ -249,14 +256,15 @@ export default function Sidebar() {
                   key={label}
                   href={href}
                   onClick={() => setActive(label)}
-                  className={`relative isolate flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-[14px] font-medium transition-colors duration-100 ${
+                  aria-current={active === label ? "true" : undefined}
+                  className={`relative isolate flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-[14px] font-medium transition-colors duration-100 ${focusRing} ${
                     active === label
                       ? "text-ink"
                       : "text-muted hover:text-ink hover:bg-soft"
                   }`}
                 >
                   {active === label && (
-                    <motion.span
+                    <m.span
                       layoutId="desktop-active-pill"
                       className="absolute inset-0 rounded-lg bg-soft ring-1 ring-line"
                       style={{ zIndex: -1 }}
@@ -284,7 +292,7 @@ export default function Sidebar() {
             </div>
             <div className="flex items-center gap-3">
               {socials.map(({ icon: Icon, href, label }, i) => (
-                <motion.div
+                <m.div
                   key={label}
                   custom={i}
                   variants={socialVariants}
@@ -300,7 +308,7 @@ export default function Sidebar() {
                   >
                     <Icon size={15} />
                   </Link>
-                </motion.div>
+                </m.div>
               ))}
             </div>
           </div>
@@ -311,7 +319,10 @@ export default function Sidebar() {
       {/* solid background: backdrop-blur on a fixed bar janks scrolling on phones */}
       <div className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-surface border-b border-line">
         <div className="flex items-center justify-between px-5 py-3">
-          <Link href="#home" className="flex items-center gap-3 min-w-0">
+          <Link
+            href="#home"
+            className={`flex items-center gap-3 min-w-0 rounded-md ${focusRing}`}
+          >
             <div className="w-9 h-9 overflow-hidden flex-shrink-0 rounded-full ring-1 ring-line">
               <Image
                 src="/my_image.jpg"
@@ -327,7 +338,8 @@ export default function Sidebar() {
           </Link>
           <div className="flex items-center gap-3 flex-shrink-0 ml-3">
             <ThemeToggle />
-            <motion.button
+            <m.button
+              type="button"
               onClick={() => setOpen(!open)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
@@ -335,7 +347,7 @@ export default function Sidebar() {
               className={`w-9 h-9 flex-shrink-0 ${socialBtn}`}
             >
               <AnimatePresence mode="wait" initial={false}>
-                <motion.span
+                <m.span
                   key={open ? "x" : "menu"}
                   initial={{ opacity: 0, rotate: -45 }}
                   animate={{ opacity: 1, rotate: 0 }}
@@ -347,9 +359,9 @@ export default function Sidebar() {
                   ) : (
                     <Menu size={17} strokeWidth={2} />
                   )}
-                </motion.span>
+                </m.span>
               </AnimatePresence>
-            </motion.button>
+            </m.button>
           </div>
         </div>
       </div>
@@ -357,7 +369,7 @@ export default function Sidebar() {
       {/* ─── MOBILE FULLSCREEN MENU ───────────────────────────────────── */}
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             className="lg:hidden fixed inset-0 z-[60] bg-surface flex flex-col"
             variants={mobileMenuVariants}
             initial="hidden"
@@ -369,7 +381,7 @@ export default function Sidebar() {
               <Link
                 href="#home"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3"
+                className={`flex items-center gap-3 rounded-md ${focusRing}`}
               >
                 <div className="w-9 h-9 overflow-hidden flex-shrink-0 rounded-full ring-1 ring-line">
                   <Image
@@ -387,6 +399,7 @@ export default function Sidebar() {
               <div className="flex items-center gap-3">
                 <ThemeToggle />
                 <button
+                  type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close menu"
                   className={`w-9 h-9 ${socialBtn}`}
@@ -399,12 +412,13 @@ export default function Sidebar() {
             {/* Links */}
             <nav className="flex-1 px-5 pt-6 space-y-2 overflow-y-auto overscroll-contain">
               {links.map(({ label, href, icon: Icon }, i) => (
-                <motion.div
+                <m.div
                   key={label}
                   custom={i}
                   variants={mobileLinkVariants}
                   initial="hidden"
                   animate="visible"
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
                 >
                   <Link
                     href={href}
@@ -412,7 +426,8 @@ export default function Sidebar() {
                       setActive(label);
                       setOpen(false);
                     }}
-                    className={`flex items-center gap-4 rounded-xl px-5 py-3.5 text-lg font-medium ${
+                    aria-current={active === label ? "true" : undefined}
+                    className={`flex items-center gap-4 rounded-xl px-5 py-3.5 text-lg font-medium transition-colors active:bg-soft ${focusRing} ${
                       active === label
                         ? "bg-soft text-ink ring-1 ring-line"
                         : "text-muted"
@@ -421,7 +436,7 @@ export default function Sidebar() {
                     <Icon size={18} strokeWidth={2} className="flex-shrink-0" />
                     <span>{label}</span>
                   </Link>
-                </motion.div>
+                </m.div>
               ))}
             </nav>
 
@@ -430,7 +445,7 @@ export default function Sidebar() {
               <p className="eyebrow mb-4">Find me on</p>
               <div className="flex items-center gap-4">
                 {socials.map(({ icon: Icon, href, label }, i) => (
-                  <motion.div
+                  <m.div
                     key={label}
                     custom={i}
                     variants={socialVariants}
@@ -446,11 +461,11 @@ export default function Sidebar() {
                     >
                       <Icon size={17} />
                     </Link>
-                  </motion.div>
+                  </m.div>
                 ))}
               </div>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </>

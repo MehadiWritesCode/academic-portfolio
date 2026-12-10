@@ -15,7 +15,7 @@
 // components/Hobbies.tsx
 
 import { useSyncExternalStore, type ReactNode } from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { m, useReducedMotion, type Variants } from "framer-motion";
 import { Film, Gamepad2, Compass, BookOpen } from "lucide-react";
 import { itemVariants } from "@/ui/animation";
 import SectionHeader from "@/ui/SectionHeader";
@@ -187,7 +187,7 @@ function Card({
   featured?: boolean;
 }) {
   return (
-    <motion.div variants={variants} className={`h-full ${className}`}>
+    <m.div variants={variants} className={`h-full ${className}`}>
       <div
         className={`h-full p-5 sm:p-7 flex flex-col gap-5 rounded-2xl border ${
           featured ? "bg-ink text-surface border-ink" : "card"
@@ -195,7 +195,7 @@ function Card({
       >
         {children}
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -214,7 +214,7 @@ export default function Hobbies() {
   return (
     <section id="hobbies-content" className="section">
       <div className="container-x">
-        <motion.div variants={item}>
+        <m.div variants={item}>
           <SectionHeader
             eyebrow="Hobbies"
             title={
@@ -224,7 +224,7 @@ export default function Hobbies() {
             }
             description="A developer is more than their stack. Stories, games, new places and big ideas — this is what keeps me curious outside the editor."
           />
-        </motion.div>
+        </m.div>
 
         <div className="flex flex-col gap-6">
           {/* Row 1 — Movies + Games */}
@@ -321,7 +321,7 @@ export default function Hobbies() {
         </div>
 
         {/* Bottom note */}
-        <motion.div variants={item} className="mt-10">
+        <m.div variants={item} className="mt-10">
           <div className="card bg-soft p-6">
             <p className="text-[14px] text-muted leading-relaxed">
               Gaming sharpens my decisions under pressure, cinema feeds my
@@ -330,7 +330,7 @@ export default function Hobbies() {
               ends up in the software I build.
             </p>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

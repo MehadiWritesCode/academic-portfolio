@@ -14,7 +14,7 @@
 
 // ui/SectionWrapper.tsx
 
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { m, useReducedMotion, type Variants } from "framer-motion";
 
 const sectionVariants: Variants = {
   hidden: { opacity: 0, y: 48 },
@@ -52,7 +52,7 @@ export default function SectionWrapper({
   const variants = shouldReduceMotion ? reducedVariants : sectionVariants;
 
   return (
-    <motion.div
+    <m.div
       id={id}
       className={className}
       variants={variants}
@@ -67,6 +67,6 @@ export default function SectionWrapper({
       suppressHydrationWarning
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

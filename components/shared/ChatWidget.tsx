@@ -29,6 +29,8 @@
 //
 // Performance
 //  - open/close is a CSS opacity + transform transition (no framer-motion)
+//  - the open animation only touches opacity and transform, so it runs on the
+//    compositor: no layout, no paint, no JS per frame
 //  - keyboard sizing writes CSS variables from requestAnimationFrame (no re-render)
 //  - streamed text is flushed once per frame; finished messages are memoised
 //  - loaded lazily by ChatLoader.tsx, so it never touches first paint
@@ -52,6 +54,20 @@ type Msg = { role: "user" | "assistant"; content: string; error?: boolean };
 
 const MAX_CHARS = 500;
 const STORE_KEY = "portfolio-chat:v1";
+
+/* ---------- open animation helpers ---------- */
+
+// Content inside the panel fades up a few px, one piece after another.
+// Opacity + transform only. The delay applies on open and is 0 on close,
+// so closing feels instant. `translate` is listed too, so it also works if
+// Tailwind emits the standalone `translate` property (v4).
+const rise = (open: boolean) =>
+  `transition-[opacity,transform,translate] duration-300 ease-out motion-reduce:transition-none ${
+    open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+  }`;
+const riseDelay = (open: boolean, ms: number) => ({
+  transitionDelay: open ? `${ms}ms` : "0ms",
+});
 
 /* ---------- persistence (this tab only) ---------- */
 
@@ -418,18 +434,22 @@ export default function ChatWidget() {
     <>
       {/*
         Panel: always mounted, toggled with opacity/transform only.
-        Mobile  = full-screen sheet sized by --chat-top / --chat-h (visual viewport)
-        Desktop = 380px card, bottom-right
+        Mobile  = full-screen sheet that slides up from the bottom
+                  (sized by --chat-top / --chat-h, the visual viewport)
+        Desktop = 390px card that grows out of the launcher, bottom-right
+
+        Opening is slower with a soft ease-out curve; closing is quicker with
+        ease-in, so the panel gets out of the way fast.
       */}
       <div
         ref={panelRef}
         role="dialog"
         aria-label="Chat with Mehadi's AI assistant"
         inert={!open}
-        className={`card fixed inset-x-0 top-[var(--chat-top,0px)] z-[65] flex h-[var(--chat-h,100dvh)] origin-bottom-right flex-col overflow-hidden !rounded-none !border-0 transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none sm:inset-x-auto sm:bottom-[5.5rem] sm:right-6 sm:top-auto sm:z-40 sm:h-[min(560px,calc(100dvh-8rem))] sm:w-[390px] sm:!rounded-2xl sm:!border sm:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.25)] ${
+        className={`card fixed inset-x-0 top-[var(--chat-top,0px)] z-[65] flex h-[var(--chat-h,100dvh)] origin-bottom-right flex-col overflow-hidden !rounded-none !border-0 transition-[opacity,transform,translate,scale,visibility] motion-reduce:transition-none sm:inset-x-auto sm:bottom-[5.5rem] sm:right-6 sm:top-auto sm:z-40 sm:h-[min(560px,calc(100dvh-8rem))] sm:w-[390px] sm:!rounded-2xl sm:!border sm:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.25)] ${
           open
-            ? "visible translate-y-0 scale-100 opacity-100"
-            : "invisible translate-y-3 scale-[0.98] opacity-0"
+            ? "visible translate-y-0 scale-100 opacity-100 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            : "invisible opacity-0 duration-150 ease-in max-sm:translate-y-full sm:translate-y-3 sm:scale-95"
         }`}
       >
         {/* header */}
@@ -485,12 +505,15 @@ export default function ChatWidget() {
           className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-surface px-4 py-5"
           aria-live="polite"
         >
-          <div className="max-w-[88%] rounded-2xl rounded-bl-md border border-line bg-soft px-4 py-2.5 text-sm leading-relaxed text-ink">
+          <div
+            style={riseDelay(open, 80)}
+            className={`max-w-[88%] rounded-2xl rounded-bl-md border border-line bg-soft px-4 py-2.5 text-sm leading-relaxed text-ink ${rise(open)}`}
+          >
             {GREETING}
           </div>
 
           {messages.length === 0 && (
-            <div className="pt-2">
+            <div style={riseDelay(open, 160)} className={`pt-2 ${rise(open)}`}>
               <p className="mb-2 text-xs text-faint">Try asking</p>
               <div className="flex flex-col gap-2">
                 {SUGGESTIONS.map((s) => (

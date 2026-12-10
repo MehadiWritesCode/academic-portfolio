@@ -12,7 +12,7 @@
  * Original Author: Md. Mehadi Hasan
  */
 
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 
 /** Fades + slides a block in the first time it scrolls into view. */
 export default function Reveal({
@@ -26,7 +26,7 @@ export default function Reveal({
 }) {
   const reduce = useReducedMotion();
   return (
-    <motion.div
+    <m.div
       className={className}
       initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28 }}
       whileInView={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
@@ -34,6 +34,6 @@ export default function Reveal({
       transition={{ duration: 0.55, delay, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

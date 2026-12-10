@@ -206,7 +206,7 @@ textarea {
   }
 }
 
-/* Custom cursor: native cursor hide (Cursor.tsx idle e `has-cursor` add kore) */
+/* Custom cursor: native cursor hide (Cursor.tsx adds `has-cursor` on the first mouse move) */
 html.has-cursor,
 html.has-cursor * {
   cursor: none;

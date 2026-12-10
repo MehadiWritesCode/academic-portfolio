@@ -32,14 +32,19 @@ const MAX_MESSAGES = 10; // history sent to the model
 const MAX_CHARS = 500; // per message
 const MAX_OUTPUT_TOKENS = IS_REASONING ? 1000 : 400;
 
-// Simple per-IP limit: 8 messages per minute.
-// NOTE: in-memory, so on serverless (Vercel) each instance counts on its own.
-// It stops casual spam; swap for Upstash Redis if you want a hard limit.
+// Per-IP limit: 8 messages per minute.
+// With UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN set, the count lives in
+// Upstash Redis, so it is shared by every serverless instance (a real limit).
+// Without them it falls back to an in-memory counter: fine locally, but each
+// serverless instance then counts on its own (it only stops casual spam).
 const WINDOW_MS = 60_000;
 const LIMIT = 8;
 const hits = new Map<string, number[]>();
 
-function isLimited(ip: string) {
+const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL;
+const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+function isLimitedInMemory(ip: string) {
   const now = Date.now();
   const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
   recent.push(now);
@@ -53,6 +58,44 @@ function isLimited(ip: string) {
   return recent.length > LIMIT;
 }
 
+async function isLimited(ip: string) {
+  if (!UPSTASH_URL || !UPSTASH_TOKEN) return isLimitedInMemory(ip);
+  try {
+    // fixed window: one counter per IP per minute, expires on its own
+    const key = `chat:${ip}:${Math.floor(Date.now() / WINDOW_MS)}`;
+    const res = await fetch(`${UPSTASH_URL}/pipeline`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${UPSTASH_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify([
+        ["INCR", key],
+        ["EXPIRE", key, 120],
+      ]),
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!res.ok) return isLimitedInMemory(ip);
+    const data = (await res.json()) as { result?: number }[];
+    const count = Number(data?.[0]?.result);
+    return Number.isFinite(count) ? count > LIMIT : isLimitedInMemory(ip);
+  } catch {
+    // Redis unreachable: never block visitors because of it
+    return isLimitedInMemory(ip);
+  }
+}
+
+// Netlify sets x-nf-client-connection-ip itself (a visitor cannot forge it).
+// Other hosts: x-real-ip, then the first x-forwarded-for entry.
+function clientIp(req: Request) {
+  return (
+    req.headers.get("x-nf-client-connection-ip") ??
+    req.headers.get("x-real-ip") ??
+    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
+    "unknown"
+  );
+}
+
 const json = (error: string, status: number) =>
   Response.json({ error }, { status });
 
@@ -62,12 +105,8 @@ export async function POST(req: Request) {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) return json("The chat is not set up yet.", 500);
 
-  // On Vercel the visitor's IP is the first entry of x-forwarded-for
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    req.headers.get("x-real-ip") ??
-    "unknown";
-  if (isLimited(ip)) {
+  const ip = clientIp(req);
+  if (await isLimited(ip)) {
     return json("Too many messages. Please wait a minute and try again.", 429);
   }
 
