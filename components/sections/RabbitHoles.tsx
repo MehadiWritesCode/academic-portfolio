@@ -16,7 +16,7 @@
 //
 // Install first:  npm i embla-carousel-react
 
-import { memo, useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -33,8 +33,7 @@ const CAROUSEL = N >= 4; // fewer slides → plain grid
 
 // Embla options. Kept outside the component so the object never changes
 // identity (a new object every render would make Embla re-initialise).
-// duration: 28 -> 22 so the snap after a swipe feels snappier on phones.
-const OPTIONS = { loop: true, align: "start", duration: 22 } as const;
+const OPTIONS = { loop: true, align: "start", duration: 28 } as const;
 
 /* ---------- reduced-motion helper (SSR-safe) ---------- */
 
@@ -62,13 +61,7 @@ const iconBtn =
 
 /* ---------- Card ---------- */
 
-// memo: the section re-renders on every slide change (dots), but the cards
-// never change, so they are skipped instead of re-rendered mid-swipe.
-const ProjectCard = memo(function ProjectCard({
-  project,
-}: {
-  project: Project;
-}) {
+function ProjectCard({ project }: { project: Project }) {
   return (
     // Hover only darkens the border: nothing moves, nothing lifts.
     <Link
@@ -76,7 +69,7 @@ const ProjectCard = memo(function ProjectCard({
       target="_blank"
       rel="noopener noreferrer"
       draggable={false}
-      className="group card relative flex h-full flex-col p-6 outline-none !border-ink/15 transition-colors duration-200 hover:!border-ink/30 focus-visible:ring-2 focus-visible:ring-ink/40"
+      className="group card relative flex h-full flex-col overflow-hidden p-6 outline-none !border-ink/15 transition-colors duration-200 hover:!border-ink/30 focus-visible:ring-2 focus-visible:ring-ink/40"
     >
       <div className="flex items-center justify-between gap-3">
         <span
@@ -137,7 +130,7 @@ const ProjectCard = memo(function ProjectCard({
       </div>
     </Link>
   );
-});
+}
 
 /* ---------- Section ---------- */
 
@@ -152,9 +145,11 @@ export default function RabbitHoles() {
       if (!emblaApi) return () => {};
       emblaApi.on("select", cb);
       emblaApi.on("reInit", cb);
+      emblaApi.on("slidesInView", cb);
       return () => {
         emblaApi.off("select", cb);
         emblaApi.off("reInit", cb);
+        emblaApi.off("slidesInView", cb);
       };
     },
     [emblaApi],
@@ -170,24 +165,13 @@ export default function RabbitHoles() {
     () => emblaApi?.scrollSnapList().length ?? N,
     () => N,
   );
-
-  // Off-screen slides get `inert` (out of tab order + a11y tree). This is done
-  // directly on the DOM nodes, and only once the carousel has settled, so a
-  // swipe never triggers React renders or style recalculation mid-gesture.
-  useEffect(() => {
-    if (!emblaApi) return;
-    const sync = () => {
-      const visible = new Set(emblaApi.slidesInView());
-      emblaApi.slideNodes().forEach((node, i) => {
-        node.toggleAttribute("inert", !visible.has(i));
-      });
-    };
-    sync();
-    emblaApi.on("settle", sync).on("reInit", sync);
-    return () => {
-      emblaApi.off("settle", sync).off("reInit", sync);
-    };
-  }, [emblaApi]);
+  // Joined string keeps the snapshot referentially stable between reads.
+  const inViewKey = useSyncExternalStore(
+    subscribe,
+    () => emblaApi?.slidesInView().join(",") ?? "",
+    () => "",
+  );
+  const inView = new Set(inViewKey.split(",").filter(Boolean).map(Number));
 
   // `true` = jump without animation (for people who prefer reduced motion)
   const prev = () => emblaApi?.scrollPrev(reducedMotion);
@@ -252,18 +236,27 @@ export default function RabbitHoles() {
               ref={emblaRef}
               className="-mx-1 -my-3 overflow-hidden px-1 py-3 md:cursor-grab"
             >
-              <div className="-ml-5 flex will-change-transform [touch-action:pan-y_pinch-zoom] sm:-ml-6">
-                {PROJECTS.map((project, i) => (
-                  <div
-                    key={project.id}
-                    role="group"
-                    aria-roledescription="slide"
-                    aria-label={`${i + 1} of ${N}`}
-                    className="min-w-0 shrink-0 grow-0 basis-full pl-5 sm:basis-[92%] sm:pl-6 md:basis-1/2"
-                  >
-                    <ProjectCard project={project} />
-                  </div>
-                ))}
+              <div className="-ml-5 flex [touch-action:pan-y_pinch-zoom] sm:-ml-6">
+                {PROJECTS.map((project, i) => {
+                  // Off-screen slides are removed from the tab order and the
+                  // accessibility tree, so keyboard focus can't land on a
+                  // card the user can't see. Only applied once Embla is ready
+                  // so the no-JS / SSR markup stays fully accessible.
+                  const hidden =
+                    !!emblaApi && inViewKey !== "" && !inView.has(i);
+                  return (
+                    <div
+                      key={project.id}
+                      role="group"
+                      aria-roledescription="slide"
+                      aria-label={`${i + 1} of ${N}`}
+                      {...(hidden ? { inert: true } : {})}
+                      className="min-w-0 shrink-0 grow-0 basis-full pl-5 sm:basis-[92%] sm:pl-6 md:basis-1/2"
+                    >
+                      <ProjectCard project={project} />
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -299,7 +292,7 @@ export default function RabbitHoles() {
                     className="flex h-9 items-center px-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
                   >
                     <span
-                      className={`block h-1.5 rounded-full transition-colors duration-300 ${
+                      className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${
                         i === selected ? "w-6 bg-ink" : "w-1.5 bg-ink/20"
                       }`}
                     />
