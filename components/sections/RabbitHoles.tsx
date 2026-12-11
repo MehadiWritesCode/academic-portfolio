@@ -16,7 +16,13 @@
 //
 // Install first:  npm i embla-carousel-react
 
-import { memo, useCallback, useSyncExternalStore } from "react";
+import {
+  memo,
+  useCallback,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -33,7 +39,18 @@ const CAROUSEL = N >= 4; // fewer slides → plain grid
 
 // Embla options. Kept outside the component so the object never changes
 // identity (a new object every render would make Embla re-initialise).
-const OPTIONS = { loop: true, align: "start", duration: 28 } as const;
+//
+// PERF: below `md` Embla is switched off (`active: false`) and the browser's
+// own scroll-snap takes over. Native scrolling runs on the compositor thread,
+// so it stays smooth even when the main thread is busy; Embla moves the track
+// with JS every frame, which is what felt laggy on phones.
+const MOBILE_QUERY = "(max-width: 767px)";
+const OPTIONS = {
+  loop: true,
+  align: "start",
+  duration: 28,
+  breakpoints: { [MOBILE_QUERY]: { active: false } },
+} as const;
 
 /* ---------- reduced-motion helper (SSR-safe) ---------- */
 
@@ -46,6 +63,17 @@ function subscribeReducedMotion(cb: () => void) {
 }
 const getReducedMotion = () => window.matchMedia(REDUCED_MOTION_QUERY).matches;
 const getReducedMotionServer = () => false;
+
+function subscribeMobile(cb: () => void) {
+  const mq = window.matchMedia(MOBILE_QUERY);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+const getMobile = () => window.matchMedia(MOBILE_QUERY).matches;
+
+function useIsMobile() {
+  return useSyncExternalStore(subscribeMobile, getMobile, () => false);
+}
 
 function useReducedMotion() {
   return useSyncExternalStore(
@@ -195,9 +223,55 @@ export default function RabbitHoles() {
   const inView = new Set(inViewKey.split(",").filter(Boolean).map(Number));
 
   // `true` = jump without animation (for people who prefer reduced motion)
+  const isMobile = useIsMobile();
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const [nativeIndex, setNativeIndex] = useState(0);
+
+  // Embla needs its ref, and on phones we also need the same node for native
+  // scrolling, so one callback ref feeds both.
+  const setViewport = useCallback(
+    (node: HTMLDivElement | null) => {
+      viewportRef.current = node;
+      emblaRef(node);
+    },
+    [emblaRef],
+  );
+
+  // Width of one slide (padding included) = the distance between two snaps.
+  const slideWidth = () =>
+    (
+      viewportRef.current?.firstElementChild?.firstElementChild as
+        | HTMLElement
+        | undefined
+    )?.offsetWidth ?? 0;
+
+  // Native scroll → active dot. setState bails out when the value is the same,
+  // so this only re-renders when the card actually changes.
+  const onNativeScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    if (!isMobile) return;
+    const w = slideWidth();
+    if (!w) return;
+    setNativeIndex(
+      Math.min(N - 1, Math.max(0, Math.round(e.currentTarget.scrollLeft / w))),
+    );
+  };
+
+  // `true` = jump without animation (for people who prefer reduced motion)
   const prev = () => emblaApi?.scrollPrev(reducedMotion);
   const next = () => emblaApi?.scrollNext(reducedMotion);
-  const goTo = (i: number) => emblaApi?.scrollTo(i, reducedMotion);
+  const goTo = (i: number) => {
+    if (isMobile) {
+      viewportRef.current?.scrollTo({
+        left: i * slideWidth(),
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    } else {
+      emblaApi?.scrollTo(i, reducedMotion);
+    }
+  };
+
+  const activeIndex = isMobile ? nativeIndex : selected;
+  const dotCount = isMobile ? N : snapCount;
 
   return (
     <section className="section section-soft">
@@ -247,15 +321,16 @@ export default function RabbitHoles() {
           >
             {/* Announces slide changes to screen readers. */}
             <div aria-live="polite" aria-atomic="true" className="sr-only">
-              Slide {selected + 1} of {snapCount}
+              Slide {activeIndex + 1} of {dotCount}
             </div>
 
             {/* Viewport clips the track. Vertical padding keeps focus rings
                 from being cut off. Gaps are slide padding + a negative
                 container margin, which is what Embla measures reliably. */}
             <div
-              ref={emblaRef}
-              className="-mx-1 -my-3 overflow-hidden px-1 py-3 [touch-action:pan-y_pinch-zoom] md:cursor-grab"
+              ref={setViewport}
+              onScroll={onNativeScroll}
+              className="-mx-1 -my-3 overflow-x-auto overflow-y-hidden px-1 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-md:snap-x max-md:snap-mandatory max-md:scroll-pl-1 max-md:overscroll-x-contain md:cursor-grab md:overflow-hidden md:[touch-action:pan-y_pinch-zoom]"
             >
               <div className="-ml-5 flex sm:-ml-6">
                 {PROJECTS.map((project, i) => {
@@ -272,7 +347,7 @@ export default function RabbitHoles() {
                       aria-roledescription="slide"
                       aria-label={`${i + 1} of ${N}`}
                       {...(hidden ? { inert: true } : {})}
-                      className="min-w-0 shrink-0 grow-0 basis-full pl-5 sm:basis-[92%] sm:pl-6 md:basis-1/2"
+                      className="min-w-0 shrink-0 grow-0 basis-full pl-5 max-md:*:snap-start max-md:*:snap-always sm:basis-[92%] sm:pl-6 md:basis-1/2"
                     >
                       <ProjectCard project={project} />
                     </div>
@@ -282,8 +357,8 @@ export default function RabbitHoles() {
             </div>
 
             {/* Controls */}
-            <div className="mt-7 flex items-center justify-between gap-4">
-              <div className="inline-flex items-center rounded-full border border-ink/15 p-1">
+            <div className="mt-7 flex items-center justify-center gap-4 md:justify-between">
+              <div className="hidden items-center rounded-full border border-ink/15 p-1 md:inline-flex">
                 <button
                   type="button"
                   onClick={prev}
@@ -303,18 +378,18 @@ export default function RabbitHoles() {
               </div>
 
               <div className="flex items-center">
-                {Array.from({ length: snapCount }, (_, i) => (
+                {Array.from({ length: dotCount }, (_, i) => (
                   <button
                     key={i}
                     type="button"
                     onClick={() => goTo(i)}
-                    aria-label={`Go to slide ${i + 1} of ${snapCount}`}
-                    aria-current={i === selected ? "true" : undefined}
+                    aria-label={`Go to slide ${i + 1} of ${dotCount}`}
+                    aria-current={i === activeIndex ? "true" : undefined}
                     className="flex h-9 items-center px-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
                   >
                     <span
                       className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ${
-                        i === selected ? "w-6 bg-ink" : "w-1.5 bg-ink/20"
+                        i === activeIndex ? "w-6 bg-ink" : "w-1.5 bg-ink/20"
                       }`}
                     />
                   </button>
