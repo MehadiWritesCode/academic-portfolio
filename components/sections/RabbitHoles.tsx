@@ -16,7 +16,7 @@
 //
 // Install first:  npm i embla-carousel-react
 
-import { useCallback, useSyncExternalStore } from "react";
+import { memo, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -61,7 +61,11 @@ const iconBtn =
 
 /* ---------- Card ---------- */
 
-function ProjectCard({ project }: { project: Project }) {
+const ProjectCard = memo(function ProjectCard({
+  project,
+}: {
+  project: Project;
+}) {
   return (
     // Hover only darkens the border: nothing moves, nothing lifts.
     <Link
@@ -130,7 +134,7 @@ function ProjectCard({ project }: { project: Project }) {
       </div>
     </Link>
   );
-}
+});
 
 /* ---------- Section ---------- */
 
@@ -138,18 +142,35 @@ export default function RabbitHoles() {
   const [emblaRef, emblaApi] = useEmblaCarousel(OPTIONS);
   const reducedMotion = useReducedMotion();
 
-  // Read Embla's state through useSyncExternalStore: no setState in effects,
-  // and it re-reads automatically when Embla selects or re-initialises.
+  // Read Embla's state through useSyncExternalStore: no setState in effects.
+  //
+  // PERF: `selected` / `snapCount` only change on select / reInit, which Embla
+  // fires when a swipe is released, so they are cheap.
   const subscribe = useCallback(
     (cb: () => void) => {
       if (!emblaApi) return () => {};
       emblaApi.on("select", cb);
       emblaApi.on("reInit", cb);
-      emblaApi.on("slidesInView", cb);
       return () => {
         emblaApi.off("select", cb);
         emblaApi.off("reInit", cb);
-        emblaApi.off("slidesInView", cb);
+      };
+    },
+    [emblaApi],
+  );
+
+  // PERF: "slidesInView" fires many times *during* a finger drag. Re-rendering
+  // React (and flipping `inert` on slides) mid-gesture is what made swiping
+  // feel laggy on phones. We only need it for a11y, so update once the
+  // carousel has settled.
+  const subscribeSettled = useCallback(
+    (cb: () => void) => {
+      if (!emblaApi) return () => {};
+      emblaApi.on("settle", cb);
+      emblaApi.on("reInit", cb);
+      return () => {
+        emblaApi.off("settle", cb);
+        emblaApi.off("reInit", cb);
       };
     },
     [emblaApi],
@@ -167,7 +188,7 @@ export default function RabbitHoles() {
   );
   // Joined string keeps the snapshot referentially stable between reads.
   const inViewKey = useSyncExternalStore(
-    subscribe,
+    subscribeSettled,
     () => emblaApi?.slidesInView().join(",") ?? "",
     () => "",
   );
@@ -234,9 +255,9 @@ export default function RabbitHoles() {
                 container margin, which is what Embla measures reliably. */}
             <div
               ref={emblaRef}
-              className="-mx-1 -my-3 overflow-hidden px-1 py-3 md:cursor-grab"
+              className="-mx-1 -my-3 overflow-hidden px-1 py-3 [touch-action:pan-y_pinch-zoom] md:cursor-grab"
             >
-              <div className="-ml-5 flex [touch-action:pan-y_pinch-zoom] sm:-ml-6">
+              <div className="-ml-5 flex sm:-ml-6">
                 {PROJECTS.map((project, i) => {
                   // Off-screen slides are removed from the tab order and the
                   // accessibility tree, so keyboard focus can't land on a
