@@ -14,16 +14,51 @@
 
 // components/shared/ChatLoader.tsx
 //
-// Loads the chat in its own chunk, only in the browser and only once the page
-// has finished loading and is idle, so it never competes with hydration or the first paint.
+// Shows the "Ask my AI" button immediately (it is just a button, so it costs
+// almost nothing), and loads the real chat in its own chunk:
+//  - as soon as the visitor shows interest (hover / focus / touch), or
+//  - when the page has finished loading and the browser is idle.
+// Clicking before the chat is ready opens it the moment it has loaded.
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { MessageCircle } from "lucide-react";
 
-const ChatWidget = dynamic(() => import("./ChatWidget"), { ssr: false });
+// Must look exactly like the launcher inside ChatWidget, so swapping between
+// the two is invisible.
+const LAUNCHER_CLASS =
+  "fixed bottom-4 right-4 z-40 inline-flex items-center gap-2.5 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink shadow-md outline-none transition duration-150 hover:border-ink/25 hover:bg-soft hover:shadow-lg active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ink/40 focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:bottom-6 sm:right-6";
+
+function LauncherContent() {
+  return (
+    <>
+      <span className="relative flex-shrink-0">
+        <MessageCircle size={16} strokeWidth={2} className="text-ink" />
+        <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-surface bg-ok" />
+      </span>
+      Ask my AI
+    </>
+  );
+}
+
+// Shown while the chat chunk is downloading, so the button never disappears.
+const ChatWidget = dynamic(() => import("./ChatWidget"), {
+  ssr: false,
+  loading: () => (
+    <button
+      type="button"
+      aria-label="Ask the AI assistant"
+      aria-busy="true"
+      className={LAUNCHER_CLASS}
+    >
+      <LauncherContent />
+    </button>
+  ),
+});
 
 export default function ChatLoader() {
   const [ready, setReady] = useState(false);
+  const [openFirst, setOpenFirst] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,5 +91,24 @@ export default function ChatLoader() {
     };
   }, []);
 
-  return ready ? <ChatWidget /> : null;
+  if (ready) return <ChatWidget defaultOpen={openFirst} />;
+
+  const load = () => setReady(true);
+
+  return (
+    <button
+      type="button"
+      aria-label="Ask the AI assistant"
+      onPointerEnter={load}
+      onFocus={load}
+      onTouchStart={load}
+      onClick={() => {
+        setOpenFirst(true);
+        setReady(true);
+      }}
+      className={LAUNCHER_CLASS}
+    >
+      <LauncherContent />
+    </button>
+  );
 }

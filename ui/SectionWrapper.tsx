@@ -1,19 +1,3 @@
-"use client";
-
-/*
- * Mehadi Hasan — Portfolio -  My personal portfolio
- * Copyright (C) 2026 Md. Mehadi Hasan
- *
- * SPDX-License-Identifier: AGPL-3.0-only
- *
- * Licensed under the GNU AGPL-3.0-only, with additional terms under
- * Section 7 of the AGPL-3.0. See LICENSE and NOTICE for details.
- *
- * Original Author: Md. Mehadi Hasan
- */
-
-// ui/SectionWrapper.tsx
-
 import { m, useReducedMotion, type Variants } from "framer-motion";
 
 const sectionVariants: Variants = {
@@ -54,6 +38,8 @@ export default function SectionWrapper({
   return (
     <m.div
       id={id}
+      // Marks the element for the no-JS fallback in app/layout.tsx
+      data-reveal
       className={className}
       variants={variants}
       initial="hidden"

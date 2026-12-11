@@ -97,7 +97,8 @@ export default function Hero({
               </span>
             </div>
 
-            <h1 className="font-display font-bold tracking-tight leading-[1.05] text-ink text-[clamp(2.6rem,5.6vw,4.5rem)] opacity-0 animate-fadeUp delay-2">
+            <h1 className="font-display font-bold tracking-tight leading-[1.05] text-ink text-[clamp(2.6rem,5.6vw,4.5rem)] opacity-0 animate-fadeUp">
+              {" "}
               Hi, I&apos;m
               <br />
               Mehadi Hasan.
@@ -142,7 +143,7 @@ export default function Hero({
           </div>
 
           {/* ── Portrait ── */}
-          <div className="order-1 lg:order-2 relative mx-auto lg:mx-0 opacity-0 animate-fadeUp delay-3">
+          <div className="order-1 lg:order-2 relative mx-auto lg:mx-0">
             <div className="relative w-56 h-56 sm:w-72 sm:h-72 lg:w-[360px] lg:h-[360px] rounded-full overflow-hidden bg-soft border-[6px] border-surface ring-1 ring-line shadow-[0_24px_60px_-20px_rgba(15,23,42,0.3)]">
               <Image
                 src="/my_image.jpg"

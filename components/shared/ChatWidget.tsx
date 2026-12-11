@@ -188,8 +188,12 @@ const Bubble = memo(function Bubble({ m }: { m: Msg }) {
 
 /* ---------- widget ---------- */
 
-export default function ChatWidget() {
-  const [open, setOpen] = useState(false);
+export default function ChatWidget({
+  defaultOpen = false,
+}: {
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   const [messages, setMessages] = useState<Msg[]>(loadMessages);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
