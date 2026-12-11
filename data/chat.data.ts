@@ -41,11 +41,11 @@ Interests: Open source, UI design, coffee, gaming, music, reading.
 
 // TODO: check this list is right. Levels are left out on purpose (the site hides them too).
 const SKILLS = `
-Languages: Python, JavaScript, TypeScript
+Languages: Python, JavaScript, TypeScript, Shell/Bash
 Frontend: Next.js, React, TypeScript, Tailwind CSS, HTML/CSS, Three.js, Framer Motion, Leaflet
 Backend: Node.js, Express, REST APIs, FastAPI
 Database: Supabase, PostgreSQL, MongoDB, MySQL
-Tools: Git, VS Code, Vercel, Linux
+Tools: Git, VS Code, Vercel, Linux, Bash
 AI & ML: Machine Learning, NLP, Computer Vision, PyTorch, Hugging Face
 `.trim();
 

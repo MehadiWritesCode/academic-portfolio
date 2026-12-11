@@ -13,12 +13,7 @@
  */
 
 import { useState, useRef } from "react";
-import {
-  m,
-  AnimatePresence,
-  MotionConfig,
-  type Variants,
-} from "framer-motion";
+import { m, AnimatePresence, MotionConfig, type Variants } from "framer-motion";
 import SectionHeader from "@/ui/SectionHeader";
 import { projects } from "@/data/project.data";
 
@@ -60,9 +55,9 @@ const categories: Record<Section, Skill[]> = {
     { name: "Express", level: "comfortable", keys: ["express"] },
     { name: "REST API", level: "comfortable", keys: ["restapi"] },
     { name: "FastAPI", level: "learning", keys: ["fastapi"] },
+    { name: "Supabase", level: "strong", keys: ["supabase"] },
   ],
   Database: [
-    { name: "Supabase", level: "strong", keys: ["supabase"] },
     { name: "PostgreSQL", level: "comfortable", keys: ["postgresql"] },
     { name: "MongoDB", level: "learning", keys: ["mongodb"] },
     { name: "MySQL", level: "comfortable" },
@@ -72,6 +67,7 @@ const categories: Record<Section, Skill[]> = {
     { name: "VS Code", level: "strong" },
     { name: "Vercel", level: "comfortable", keys: ["vercel"] },
     { name: "Linux", level: "comfortable", keys: ["linux"] },
+    { name: "Bash", level: "comfortable", keys: ["bash", "shell"] },
   ],
   "AI & ML": [
     {
@@ -268,6 +264,18 @@ const LangIcon = ({ lang }: { lang: string }) => {
         ))}
       </>
     ),
+    Shell: (
+      <>
+        <path
+          d="M9 11l5 5-5 5"
+          stroke="#fff"
+          strokeWidth="1.8"
+          fill="none"
+          strokeLinecap="square"
+        />
+        <line x1="16" y1="21" x2="23" y2="21" stroke="#fff" strokeWidth="1.8" />
+      </>
+    ),
   };
   return (
     <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden>
@@ -285,6 +293,7 @@ const languages = [
   { name: "Python", tag: "General" },
   { name: "PHP", tag: "Backend" },
   { name: "Assembly", tag: "Low-level" },
+  { name: "Shell", tag: "Scripting" },
 ];
 
 /* ─── One skill row ──────────────────────────────────────────────────────── */
@@ -425,7 +434,7 @@ export default function Skills() {
                   initial="hidden"
                   animate="visible"
                   exit="exit"
-                  className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3 mb-14"
+                  className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-14"
                 >
                   {languages.map((lang) => (
                     <m.div

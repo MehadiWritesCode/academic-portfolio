@@ -82,9 +82,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
-      <noscript>
-        <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
-      </noscript>
+      <head>
+        <noscript>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
+      </head>
 
       <body
         className={`${inter.variable} ${outfit.variable} font-sans antialiased bg-surface text-ink`}

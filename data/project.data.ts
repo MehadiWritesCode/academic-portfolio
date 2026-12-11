@@ -350,7 +350,7 @@ export const projects: Project[] = [
     featured: true,
     slug: "repo-explainer",
     inProgress: false,
-    cats: ["ai"],
+    cats: ["ai", "web"],
     priority: 2,
   },
   {
