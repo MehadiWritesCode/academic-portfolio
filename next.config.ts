@@ -21,6 +21,13 @@ const staticCache = [
 ];
 
 const nextConfig: NextConfig = {
+  images: {
+    // Gallery screenshots use quality 80 (75 is the default).
+    qualities: [75, 80],
+    // Keep resized images cached for 31 days (default is only 4 hours), so a
+    // screenshot is generated once and then served instantly.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

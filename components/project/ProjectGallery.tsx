@@ -13,9 +13,27 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
-type Shot = { src: string; alt: string };
+// width/height are optional: if a file's size can't be read on the server
+// (e.g. avif), that shot falls back to a plain <img>.
+type Shot = { src: string; alt: string; width?: number; height?: number };
+
+// Wide (desktop) screenshots take the full article width; tall (phone)
+// screenshots sit two per row. The `sizes` values are larger than the real
+// on-screen width on purpose: UI screenshots have small text and need about 2x
+// resolution to stay sharp.
+// Quality 80 must also be listed in `images.qualities` in next.config.ts.
+const WIDE_SIZES = "(min-width: 1024px) 760px, 100vw";
+const TALL_SIZES = "(min-width: 640px) 400px, calc(100vw - 3.5rem)";
+const QUALITY = 80;
+
+// width / height above this counts as a "wide" screenshot.
+const WIDE_RATIO = 1.15;
+
+const isWide = (s: Shot) =>
+  s.width && s.height ? s.width / s.height > WIDE_RATIO : true;
 
 /** Screenshot grid with a click-to-enlarge viewer. Missing images are hidden. */
 export default function ProjectGallery({ shots }: { shots: Shot[] }) {
@@ -57,15 +75,19 @@ export default function ProjectGallery({ shots }: { shots: Shot[] }) {
 
   return (
     <>
-      {/* Masonry: every image keeps its own natural ratio */}
-      <div className="columns-1 sm:columns-2 gap-5">
+      {/* Wide shots span both columns; tall shots pair up. `dense` lets a tall
+          shot fill the gap next to another tall shot. */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 grid-flow-dense items-start gap-5">
         {shots.map((s) => {
           if (failed.has(s.src)) return null;
           const i = visible.findIndex((v) => v.src === s.src);
+          const wide = isWide(s);
           return (
             <figure
               key={s.src}
-              className="card overflow-hidden p-1.5 mb-5 break-inside-avoid"
+              className={`card overflow-hidden p-1.5 ${
+                wide ? "sm:col-span-2" : ""
+              }`}
             >
               <button
                 type="button"
@@ -76,14 +98,30 @@ export default function ProjectGallery({ shots }: { shots: Shot[] }) {
                 aria-label={`Enlarge screenshot ${i + 1}`}
                 className="block w-full cursor-zoom-in rounded-xl overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={s.src}
-                  alt={s.alt}
-                  loading="lazy"
-                  onError={() => setFailed((f) => new Set(f).add(s.src))}
-                  className="w-full h-auto block"
-                />
+                {s.width && s.height ? (
+                  <Image
+                    src={s.src}
+                    alt={s.alt}
+                    width={s.width}
+                    height={s.height}
+                    sizes={wide ? WIDE_SIZES : TALL_SIZES}
+                    unoptimized
+                    loading={i < 2 ? "eager" : "lazy"}
+                    fetchPriority={i === 0 ? "high" : "auto"}
+                    onError={() => setFailed((f) => new Set(f).add(s.src))}
+                    className="w-full h-auto block"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={s.src}
+                    alt={s.alt}
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => setFailed((f) => new Set(f).add(s.src))}
+                    className="w-full h-auto block"
+                  />
+                )}
               </button>
             </figure>
           );
@@ -135,13 +173,29 @@ export default function ProjectGallery({ shots }: { shots: Shot[] }) {
             </>
           )}
 
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={current.src}
-            alt={current.alt}
-            onClick={(e) => e.stopPropagation()}
-            className="max-w-full max-h-[78vh] w-auto h-auto object-contain bg-white rounded-lg"
-          />
+          {current.width && current.height ? (
+            // `unoptimized`: the lightbox shows the original file as-is, so no
+            // extra resized copy has to be generated when you click a shot.
+            <Image
+              src={current.src}
+              alt={current.alt}
+              width={current.width}
+              height={current.height}
+              sizes="100vw"
+              unoptimized
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-full max-h-[78vh] w-auto h-auto object-contain bg-white rounded-lg"
+            />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={current.src}
+              alt={current.alt}
+              decoding="async"
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-full max-h-[78vh] w-auto h-auto object-contain bg-white rounded-lg"
+            />
+          )}
           <p
             onClick={(e) => e.stopPropagation()}
             className="mt-4 text-center text-xs text-white/60 tabular-nums"

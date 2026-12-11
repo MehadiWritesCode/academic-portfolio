@@ -21,12 +21,17 @@ export default function TocNav({ items }: { items: Item[] }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
+    let raf = 0;
+    // Look the section elements up once, not on every scroll event.
+    const els = items.map((it) => document.getElementById(it.id));
+
     const update = () => {
+      raf = 0;
       const line = window.innerHeight * 0.3;
       let current = items[0]?.id ?? "";
-      for (const it of items) {
-        const el = document.getElementById(it.id);
-        if (el && el.getBoundingClientRect().top <= line) current = it.id;
+      for (let i = 0; i < items.length; i++) {
+        const el = els[i];
+        if (el && el.getBoundingClientRect().top <= line) current = items[i].id;
       }
       const atBottom =
         window.innerHeight + window.scrollY >=
@@ -34,20 +39,23 @@ export default function TocNav({ items }: { items: Item[] }) {
       if (atBottom && items.length) current = items[items.length - 1].id;
       setActive(current);
     };
+    // At most one pass per frame.
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(raf);
     };
   }, [items]);
 
   return (
-    <nav
-      aria-label="On this page"
-      className="card p-5"
-    >
+    <nav aria-label="On this page" className="card p-5">
       <p className="eyebrow mb-4">On this page</p>
       <ul className="grid gap-1">
         {items.map((t) => {

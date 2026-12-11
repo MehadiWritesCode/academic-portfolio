@@ -36,14 +36,12 @@ export const metadata: Metadata = {
     "Bangladesh Developer",
     "Web Developer Bangladesh",
   ],
-  authors: [
-    { name: "Mehadi Hasan", url: "https://mehadi-hasan.verccel.app" },
-  ],
+  authors: [{ name: "Mehadi Hasan", url: "https://mehadi-hasan.vercel.app" }],
   creator: "Mehadi Hasan",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://mehadi-hasan.verccel.app",
+    url: "https://mehadi-hasan.vercel.app",
     title: "Mehadi Hasan | Full Stack Developer",
     description: "CSE Student & Full Stack Developer from Bangladesh.",
     siteName: "Mehadi Hasan Portfolio",
@@ -54,7 +52,7 @@ export const metadata: Metadata = {
     description: "CSE Student & Full Stack Developer from Bangladesh.",
   },
   robots: { index: true, follow: true },
-  alternates: { canonical: "https://mehadi-hasan.verccel.app" },
+  alternates: { canonical: "https://mehadi-hasan.vercel.app" },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -83,7 +81,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth">
       <body
         className={`${inter.variable} ${outfit.variable} font-sans antialiased bg-surface text-ink`}
         suppressHydrationWarning

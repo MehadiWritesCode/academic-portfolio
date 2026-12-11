@@ -14,8 +14,10 @@
 
 // components/Cursor.tsx
 //
-// A quiet dot + ring cursor. Both parts are white with `mix-blend-difference`,
-// so they stay visible on light/dark surfaces alike.
+// A quiet dot + ring cursor. Both parts use the theme's `ink` colour with a
+// thin `surface` outline, so they stay visible on light and dark backgrounds.
+// (No `mix-blend-mode`: blending forces the browser to re-composite everything
+// under the cursor on every move, which made pages with large images laggy.)
 // Native-cursor hiding lives in globals.css (see `html.has-cursor` rules).
 //
 // Mount it once, e.g. in app/layout.tsx:  <Cursor />
@@ -189,7 +191,7 @@ export default function Cursor() {
       <div
         ref={ringRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[9999] mix-blend-difference transition-opacity duration-150"
+        className="pointer-events-none fixed left-0 top-0 z-[9999] transition-opacity duration-150"
         style={{
           willChange: "transform, opacity",
           opacity: 0,
@@ -198,7 +200,7 @@ export default function Cursor() {
       >
         <div
           ref={ringInnerRef}
-          className="-ml-4 -mt-4 h-8 w-8 rounded-full border-[1.5px] border-white transition-transform duration-200 ease-out"
+          className="-ml-4 -mt-4 h-8 w-8 rounded-full border-[1.5px] border-ink shadow-[0_0_0_1px_var(--surface)] transition-transform duration-200 ease-out"
         />
       </div>
 
@@ -206,7 +208,7 @@ export default function Cursor() {
       <div
         ref={dotRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[9999] mix-blend-difference transition-opacity duration-150"
+        className="pointer-events-none fixed left-0 top-0 z-[9999] transition-opacity duration-150"
         style={{
           willChange: "transform, opacity",
           opacity: 0,
@@ -215,7 +217,7 @@ export default function Cursor() {
       >
         <div
           ref={dotInnerRef}
-          className="-ml-[3px] -mt-[3px] h-1.5 w-1.5 rounded-full bg-white transition-transform duration-150 ease-out"
+          className="-ml-[3px] -mt-[3px] h-1.5 w-1.5 rounded-full bg-ink shadow-[0_0_0_1.5px_var(--surface)] transition-transform duration-150 ease-out"
         />
       </div>
     </>

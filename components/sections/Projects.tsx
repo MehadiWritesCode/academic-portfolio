@@ -20,6 +20,7 @@ import { type Tab, TABS, projects } from "../../data/project.data";
 import { GithubIcon } from "../../utils/project.utils";
 import SectionHeader from "@/ui/SectionHeader";
 import RepoLink from "../project/RepoLink";
+import { warmImages } from "../../utils/warmImages";
 
 // Small round icon button (GitHub / live link). `relative z-10` keeps it
 // clickable above the card's stretched case-study link.
@@ -44,7 +45,10 @@ const sorted = [...projects].sort((a, b) => {
 
 /* ---------- Card ---------- */
 
-function ProjectCard({ p }: { p: Project }) {
+// `shots` = the first screenshots of this project's case study. They start
+// downloading when the visitor hovers / focuses / touches the card, so the case
+// study page opens with its images already in the browser cache.
+function ProjectCard({ p, shots }: { p: Project; shots?: string[] }) {
   const shownTags = p.tags.slice(0, MAX_TAGS);
   const hiddenTags = p.tags.slice(MAX_TAGS);
 
@@ -100,6 +104,9 @@ function ProjectCard({ p }: { p: Project }) {
           {p.slug ? (
             <Link
               href={`/projects/${p.slug}`}
+              onPointerEnter={() => warmImages(shots)}
+              onFocus={() => warmImages(shots)}
+              onTouchStart={() => warmImages(shots)}
               className="outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-ink/40"
             >
               {p.title}
@@ -152,7 +159,13 @@ function ProjectCard({ p }: { p: Project }) {
 
 /* ---------- Section ---------- */
 
-export default function Projects() {
+// `shots`: slug -> URLs of that case study's first screenshots (built on the
+// server in app/page.tsx).
+export default function Projects({
+  shots = {},
+}: {
+  shots?: Record<string, string[]>;
+}) {
   const [activeTab, setActiveTab] = useState<Tab>("all");
   const [expanded, setExpanded] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -269,7 +282,11 @@ export default function Projects() {
             <>
               <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
                 {visible.map((p) => (
-                  <ProjectCard key={p.num} p={p} />
+                  <ProjectCard
+                    key={p.num}
+                    p={p}
+                    shots={p.slug ? shots[p.slug] : undefined}
+                  />
                 ))}
               </div>
 

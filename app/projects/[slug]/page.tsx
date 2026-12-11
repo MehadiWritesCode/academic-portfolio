@@ -26,6 +26,7 @@ import Reveal from "@/components/shared/Reveal";
 import RepoLink from "@/components/project/RepoLink";
 import fs from "node:fs";
 import path from "node:path";
+import { getImageSize } from "@/utils/imageSize";
 
 type Params = { slug: string };
 
@@ -119,9 +120,12 @@ export default async function ProjectPage({
   if (!project || !d) notFound();
 
   // Every numbered image in public/projects/<slug>/ (1.png, 2.png, …), no labels
+  // width/height are read from each file so the gallery can reserve space
+  // before the image loads (no layout shift).
   const shots = getShots(slug).map((src, i) => ({
     src,
     alt: `${project.title} screenshot ${i + 1}`,
+    ...getImageSize(path.join(process.cwd(), "public", src)),
   }));
 
   const prev = cased[(idx - 1 + cased.length) % cased.length];
@@ -152,7 +156,7 @@ export default async function ProjectPage({
       <ReadingProgress />
 
       {/* Top bar */}
-      <header className="relative z-10 border-b border-line bg-surface/80 backdrop-blur">
+      <header className="relative z-10 border-b border-line bg-surface">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
           <Link
             href="/#projects"

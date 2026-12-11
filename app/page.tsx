@@ -25,8 +25,17 @@ import Education from "@/components/sections/Education";
 import Achievements from "@/components/sections/Achievements";
 import { projects } from "@/data/project.data";
 import { PROJECTS } from "@/data/project.data.viz";
+import { getShots } from "@/utils/shots";
 
 export default function Home() {
+  // First screenshots of each case study, so a project card can start loading
+  // them as soon as the visitor shows interest in it.
+  const shots = Object.fromEntries(
+    projects
+      .filter((p) => p.slug)
+      .map((p) => [p.slug as string, getShots(p.slug as string).slice(0, 3)]),
+  );
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -83,7 +92,7 @@ export default function Home() {
       </SectionWrapper>
 
       <SectionWrapper id="projects">
-        <Projects />
+        <Projects shots={shots} />
       </SectionWrapper>
 
       <SectionWrapper id="achievements">
