@@ -548,4 +548,90 @@ if (x > y) {
       ],
     },
   },
+  mysh: {
+    tagline:
+      "A smart custom shell in pure Bash with command suggestions and job control.",
+    kind: "Systems · Linux shell",
+    status: "Completed",
+    problem:
+      "A plain terminal gives little help when you mistype a command or delete the wrong file, and small daily tasks often need separate tools. MySH runs normal Linux commands and adds typo suggestions, safe delete with undo, background jobs and built-in productivity tools in one shell.",
+    features: [
+      '"Did you mean?" suggestions for mistyped commands (e.g. sysinf → sysinfo)',
+      "Background jobs with &, listed with jobs and waited on with fg",
+      "Pipes between commands, built on named pipes (mkfifo)",
+      "Safe delete: del moves files to a trash folder and undo restores them",
+      "System tools: CPU / RAM info, top processes by memory, disk usage bars and most used commands",
+      "Daily tools: todo list, notes, expense tracker, countdown timer, calculator, unit converter and password generator",
+      "Folder backup to a timestamped .tar.gz archive",
+      "Command history with arrow keys, !! and !n, plus a prompt that turns red when a command fails",
+    ],
+    stack: [
+      { layer: "Language", tech: "Bash 4+" },
+      { layer: "Text processing", tech: "awk, sed" },
+      { layer: "System data", tech: "Linux /proc filesystem, df" },
+      {
+        layer: "IPC / jobs",
+        tech: "Named pipes (mkfifo), background processes, wait",
+      },
+      { layer: "Storage", tech: "Plain text files in the home directory" },
+      { layer: "Platform", tech: "Linux" },
+    ],
+    howItWorks: [
+      "mysh.sh loads the modules from lib/ and shows the welcome banner.",
+      "Each input line is trimmed, expanded if it is !! or !n, and saved to history.",
+      "A dispatcher matches the first word against the built-in commands.",
+      "Anything else is treated as an external command: foreground, background or pipeline.",
+      "If the command does not exist, the closest known names are suggested.",
+    ],
+    decisions: [
+      "Split into small modules (UI, suggestions, built-ins, jobs, pipes and more) instead of one large script.",
+      "Suggestions use a Levenshtein edit distance written in Bash, with a stricter limit for short words and a prefix-match fallback.",
+      "The pipe splitter does not split on a | inside quotes, or on the || operator.",
+      "Process information is read directly from /proc.",
+    ],
+    next: {
+      title: "Known limitations",
+      items: [
+        "Built-in MySH commands cannot be used in pipes or redirected to files.",
+        "del does not handle file names that contain spaces.",
+      ],
+    },
+    screenshots: [
+      {
+        src: "/projects/mysh/1.webp",
+        alt: "MySH welcome help menu",
+        caption: "Help menu",
+      },
+      {
+        src: "/projects/mysh/2.webp",
+        alt: "MySH suggesting a command after a typo",
+        caption: "Command suggestion",
+      },
+      {
+        src: "/projects/mysh/3.webp",
+        alt: "MySH system information commands",
+        caption: "System information",
+      },
+      {
+        src: "/projects/mysh/4.webp",
+        alt: "MySH todo, note, expense and timer commands",
+        caption: "Productivity tools",
+      },
+      {
+        src: "/projects/mysh/5.webp",
+        alt: "MySH background jobs and pipes",
+        caption: "Background jobs and pipes",
+      },
+      {
+        src: "/projects/mysh/6.webp",
+        alt: "MySH safe delete and undo",
+        caption: "Safe delete and undo",
+      },
+      {
+        src: "/projects/mysh/7.webp",
+        alt: "MySH calculator, converter and stats",
+        caption: "Calculator, converter and stats",
+      },
+    ],
+  },
 };
